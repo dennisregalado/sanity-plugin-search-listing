@@ -4,6 +4,7 @@
 
 ### Added
 
+- `site` plugin option: the site document (e.g. `preferences`) whose listing is every listing's fallback and whose reference fields route pages, read live. Its own listing shows `https://acme.com`, the page at `/` shows `› /` and falls back to the site's listing, a page at `404` shows `› 404`; routed pages have no URL handle.
 - `siteUrl` plugin option, and a per-field `siteUrl` for multi-site schemas: the listing shows the site's URL instead of the Studio's host.
 - Edit mode opens when focus moves to a hidden field (validation panel, links, presence), and once when a hidden field gets an error.
 - URL handle **Reset** button: sets the handle to the URL generated from the title.
@@ -21,7 +22,7 @@
 - The preview title uses the theme's link colour, shows a muted "Untitled" without a title, and the breadcrumb ends in a "url-handle" placeholder when a handle is missing.
 - The slug preview computes the slug locally on each title change from one live query per type (no refetch, no 300 ms delay).
 - `home: true` inputs use the same fallbacks as the preview.
-- `home: true` listings fall back to the plugin's `fallbacks` for title and description instead of the document's own `title`/`name`/`description`; the field's own `fallbacks` still override. Their breadcrumb ends in `/`.
+- `home: true` listings fall back to the plugin's `fallbacks` for title and description instead of the document's own `title`/`name`/`description`; the field's own `fallbacks` still override. Their title field reads "Site title" (was "Home page title").
 
 ### Fixed
 

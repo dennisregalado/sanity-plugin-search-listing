@@ -15,10 +15,11 @@ export default defineConfig({
     searchListing({
       siteName: 'Acme Store',
       siteUrl: 'https://acme.example',
-      // Site-wide: tried after each field's own fallbacks, and first on the home listing.
-      fallbacks: {
-        title: {query: '*[_id == "settings"][0].siteTitle', label: 'Settings'},
-        description: {query: '*[_id == "settings"][0].tagline', label: 'Settings'},
+      // Like a Preferences document: its listing is every listing's fallback, and its
+      // references put pages at fixed routes.
+      site: {
+        document: 'settings',
+        routes: {'/': 'homepage', '/collections/all': 'shopAll', '404': 'notFoundPage'},
       },
     }),
   ],

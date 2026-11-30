@@ -28,8 +28,8 @@ const searchListingLocaleStrings = {
 
   /** The title field's label. */
   'field.title.title': 'Page title',
-  /** The title field's label on a `home` document. */
-  'field.title.home-title': 'Home page title',
+  /** The title field's label on the site's own listing (`home`, or the `site` document). */
+  'field.title.site-title': 'Site title',
   /** The description field's label. */
   'field.description.title': 'Meta description',
   /** The URL handle field's label. */

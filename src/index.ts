@@ -13,5 +13,6 @@ export type {
   SearchListingFallbackValue,
   SearchListingFieldOptions,
   SearchListingPluginOptions,
+  SearchListingSiteOptions,
   SearchListingValue,
 } from './types'

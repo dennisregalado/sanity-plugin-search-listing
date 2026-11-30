@@ -15,12 +15,8 @@ export const schemaTypes = [
         name: 'seo',
         title: 'Search engine listing',
         type: 'seo',
-        options: {
-          pathPrefix: '/pages/',
-          fallbacks: {
-            image: {query: '*[_id == "settings"][0].seo.image', label: 'Settings'},
-          },
-        },
+        // The image, title and description fall back to the site document (the `site` option).
+        options: {pathPrefix: '/pages/'},
       }),
     ],
   }),
@@ -60,13 +56,25 @@ export const schemaTypes = [
     type: 'document',
     fields: [
       defineField({name: 'title', type: 'string'}),
-      defineField({name: 'siteTitle', title: 'Site title', type: 'string'}),
-      defineField({name: 'tagline', type: 'text', rows: 2}),
+      // Like a Preferences document: which pages live at fixed routes (the `site` option).
+      defineField({name: 'homepage', type: 'reference', to: [{type: 'page'}]}),
+      defineField({
+        name: 'shopAll',
+        title: 'Shop All page',
+        type: 'reference',
+        to: [{type: 'page'}],
+      }),
+      defineField({
+        name: 'notFoundPage',
+        title: '404 page',
+        type: 'reference',
+        to: [{type: 'page'}],
+      }),
       defineField({
         name: 'seo',
         title: 'Search engine listing',
+        // The site's own listing: the `site` option in sanity.config.ts names this document.
         type: 'seo',
-        options: {home: true},
       }),
     ],
   }),

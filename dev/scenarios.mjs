@@ -135,3 +135,15 @@ scenarios.push({
     await page.waitForTimeout(600)
   },
 })
+
+scenarios.push(
+  // Pages the site document routes: the homepage (/), Shop All and the 404 page.
+  {name: 'route-home', path: '/structure/page;page-home'},
+  {
+    name: 'route-home-editing',
+    path: '/structure/page;page-home',
+    run: async ({field}) => editButton(field).click(),
+  },
+  {name: 'route-shop', path: '/structure/page;page-shop'},
+  {name: 'route-404', path: '/structure/page;page-404'},
+)

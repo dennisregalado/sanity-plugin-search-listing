@@ -13,8 +13,9 @@ import {
   SlugFallbackContext,
   useSiteUrl,
 } from './contexts'
+import {getListingPathSegments} from './site'
 import type {StudioFormDocument} from './types'
-import {clipText, getFieldText, getPathBreadcrumbSegments, getPricePreview} from './utils'
+import {clipText, getFieldText, getPricePreview} from './utils'
 
 /** Search results link their title; the Card's link colour reads well in light and dark. */
 const TITLE_STYLE: React.CSSProperties = {color: 'var(--card-link-fg-color)'}
@@ -30,12 +31,9 @@ export function SearchListingPreview() {
   const options = React.useContext(FieldOptionsContext)
   const slugFallback = React.useContext(SlugFallbackContext)
   const hasHandle = React.useContext(HasHandleContext)
-  // The home page lives at the root: its breadcrumb ends in `/` (`https://acme.com › /`).
-  const pathSegments = options.home
-    ? []
-    : getPathBreadcrumbSegments(pathPrefix, hasHandle ? slugFallback : '')
+  const pathSegments = getListingPathSegments(options, pathPrefix, hasHandle ? slugFallback : '')
   // A page that should have a handle but has none yet keeps a placeholder in its place.
-  const missingHandle = !options.home && hasHandle && !slugFallback
+  const missingHandle = hasHandle && !slugFallback
 
   const fallbacks = React.useContext(FallbacksContext)
   const title = getFieldText(document?.seo?.title) || getFieldText(fallbacks.title?.value)
@@ -52,7 +50,7 @@ export function SearchListingPreview() {
         <Stack gap={2}>
           <Text>{siteName || workspace.title}</Text>
           <Text size={1} muted>
-            {[siteUrl, ...(options.home ? ['/'] : pathSegments)].filter(Boolean).join(' › ')}
+            {[siteUrl, ...pathSegments].filter(Boolean).join(' › ')}
             {missingHandle && (
               <>
                 {siteUrl || pathSegments.length ? ' › ' : ''}

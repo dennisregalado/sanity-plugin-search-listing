@@ -86,8 +86,37 @@ export default defineConfig({
 | `siteUrl`   | The site's URL (`'https://example.com'`), shown in the listing, under the URL handle and in the home title placeholder. |
 | `fallbacks` | Site-wide fallbacks, tried after each field's own. See [Fallbacks](#fallbacks).                                         |
 | `duplicate` | The Duplicate action's URL guard. See [Duplicating documents](#duplicating-documents).                                  |
+| `site`      | The site document and its fixed routes. See [Site document and routes](#site-document-and-routes).                      |
 
 Without `siteUrl`, the listing shows the Studio's own host (localhost, `*.sanity.studio`). A trailing slash, query or hash is dropped; a value that is not an absolute http(s) URL is ignored with a console warning. A field's own `siteUrl` option wins over the plugin's.
+
+### Site document and routes
+
+Most sites keep their defaults in one singleton, such as a `preferences` document that holds the site's own listing and says which page is the homepage and which is the 404 page. Name it in `site`:
+
+```ts
+searchListing({
+  siteUrl: 'https://acme.com',
+  site: {
+    document: 'preferences', // its _id
+    field: 'seo', // its listing (default 'seo')
+    routes: {
+      '/': 'homepage', // a reference field on preferences
+      '/collections/all': 'shopAll',
+      '404': 'notFoundPage',
+    },
+  },
+})
+```
+
+| Listing                 | Breadcrumb                     | URL handle | Empty title and description show                             |
+| ----------------------- | ------------------------------ | ---------- | ------------------------------------------------------------ |
+| The site document's own | `https://acme.com`             | none       | the plugin's `fallbacks`; its title field reads "Site title" |
+| The page at `/`         | `https://acme.com › /`         | none       | the site document's listing                                  |
+| A page at another route | `https://acme.com › 404`       | none       | its own `title`/`description`, then the site's listing       |
+| Any other page          | `https://acme.com › pages › x` | shown      | its own `title`/`description`, then the site's listing       |
+
+The site document's title, description and image are every listing's fallback, tried after the field's own fallbacks and before the plugin's `fallbacks`, so there is no fallback query to write. The routes are read live: pointing the homepage at another page relabels both pages at once, drafts included. A route can also be a query for the page's id: `blog: {query: '*[_type == "blogIndex"][0]._id'}`. A field's own `fallbacks` and anything typed into the listing still override all of this.
 
 ### Adding the field
 
@@ -113,7 +142,7 @@ export const product = defineType({
 // A landing page always at /makers: no URL handle field
 options: {pathPrefix: '/makers', handle: false}
 
-// The settings document holding the site's own listing
+// The site's own listing, when you don't use the `site` plugin option
 options: {home: true}
 ```
 
@@ -121,16 +150,16 @@ options: {home: true}
 
 Set these as `options` on each `seo` field:
 
-| Option          | What it does                                                                                                                                                                                                                                                                                               |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pathPrefix`    | The route shown before the URL handle, e.g. `'/products/'`. Default `/`.                                                                                                                                                                                                                                   |
-| `handle: false` | A document at a fixed URL: no URL handle field; the preview shows `pathPrefix` as the whole path.                                                                                                                                                                                                          |
-| `home: true`    | The site's own listing, on a settings or home page document: no URL handle, the preview shows the host and `/`, the description may run to 320 characters, the title field reads "Home page title", and title and description fall back to the plugin's `fallbacks` rather than the document's own fields. |
-| `siteUrl`       | This field's site URL, overriding the plugin's `siteUrl`, for schemas that serve several sites (`'https://shop.example.com'`).                                                                                                                                                                             |
-| `fallbacks`     | What the listing shows while a field is empty. See [Fallbacks](#fallbacks).                                                                                                                                                                                                                                |
-| `maxLength`     | `{title, description}` lengths past which the listing warns. Default `{title: 70, description: 160}` (320 with `home`).                                                                                                                                                                                    |
-| `slug`          | Where the URL comes from when there is no handle: `{source, current}` as dot paths. Default `{source: ['title', 'name'], current: ['slug']}`.                                                                                                                                                              |
-| `preview.price` | A price under the description: a path to a number, or `{path, currency}` (default `USD`), formatted in the Studio's locale (`$1,299.00`).                                                                                                                                                                  |
+| Option          | What it does                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pathPrefix`    | The route shown before the URL handle, e.g. `'/products/'`. Default `/`.                                                                                                                                                                                                                                                                                                                      |
+| `handle: false` | A document at a fixed URL: no URL handle field; the preview shows `pathPrefix` as the whole path.                                                                                                                                                                                                                                                                                             |
+| `home: true`    | The site's own listing, as with the [`site` option](#site-document-and-routes)'s document: no URL handle, the preview shows the host alone, the description may run to 320 characters, the title field reads "Site title", and title and description fall back to the plugin's `fallbacks` rather than the document's own fields. Prefer `site`, which also routes the homepage and 404 page. |
+| `siteUrl`       | This field's site URL, overriding the plugin's `siteUrl`, for schemas that serve several sites (`'https://shop.example.com'`).                                                                                                                                                                                                                                                                |
+| `fallbacks`     | What the listing shows while a field is empty. See [Fallbacks](#fallbacks).                                                                                                                                                                                                                                                                                                                   |
+| `maxLength`     | `{title, description}` lengths past which the listing warns. Default `{title: 70, description: 160}` (320 with `home`).                                                                                                                                                                                                                                                                       |
+| `slug`          | Where the URL comes from when there is no handle: `{source, current}` as dot paths. Default `{source: ['title', 'name'], current: ['slug']}`.                                                                                                                                                                                                                                                 |
+| `preview.price` | A price under the description: a path to a number, or `{path, currency}` (default `USD`), formatted in the Studio's locale (`$1,299.00`).                                                                                                                                                                                                                                                     |
 
 Options also work on a named subtype, so several types can share them. A field's own options are merged on top, shallowly (a field that sets `fallbacks` replaces the subtype's `fallbacks`):
 
@@ -218,7 +247,7 @@ Each of `image`, `title` and `description` takes one source or a list, tried in 
 - A path on the document, as a string (`'store.previewImageUrl'`) or `{path, label}`.
 - A GROQ query, as `{query, params?, label?}`. It receives `$id`, `$draftId` and `$type` for the document being edited, sees drafts, and updates live.
 
-The field's sources are tried before the plugin's. Without field fallbacks, `title` reads `title`, then `name`, and `description` reads `description`. Setting `title` or `description` on a field replaces those defaults; extend them instead with `defaultFallbacks`, and an empty list turns them off. A `home: true` field skips these defaults and uses the plugin's fallbacks, since a settings document's own `title` is rarely the home page's title; fallbacks set on the field still come first:
+The field's sources are tried before the plugin's. Without field fallbacks, `title` reads `title`, then `name`, and `description` reads `description`. Setting `title` or `description` on a field replaces those defaults; extend them instead with `defaultFallbacks`, and an empty list turns them off. The site's own listing (`home: true`, or the `site` document) and the page at `/` skip these defaults: a settings document's or homepage's own `title` is rarely what the listing should say. Fallbacks set on the field still come first:
 
 ```ts
 import {defaultFallbacks} from 'sanity-plugin-search-listing'

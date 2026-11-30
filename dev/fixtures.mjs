@@ -32,14 +32,43 @@ export const documents = [
     _createdAt: now,
     _updatedAt: now,
     _rev: 'r1',
-    // A settings document's own title: what the home listing must not fall back to.
     title: 'Site settings',
-    siteTitle: 'Acme Store | Durable everyday goods',
-    tagline: 'Durable everyday goods, made in small batches and built to last for years.',
+    homepage: {_type: 'reference', _ref: 'page-home'},
+    shopAll: {_type: 'reference', _ref: 'page-shop'},
+    notFoundPage: {_type: 'reference', _ref: 'page-404'},
+    // The site's own listing: every other listing's fallback.
     seo: {
       _type: 'seo',
       image: {_type: 'image', asset: {_type: 'reference', _ref: IMAGE_ASSET_ID}},
+      title: 'Acme Store | Durable everyday goods',
+      description: 'Durable everyday goods, made in small batches and built to last for years.',
     },
+  },
+  // The pages the settings document routes: /, /collections/all and 404.
+  {
+    _id: 'page-home',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    title: 'Homepage',
+  },
+  {
+    _id: 'page-shop',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    title: 'Shop All',
+  },
+  {
+    _id: 'page-404',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    title: 'Page not found',
+    description: 'The page you were looking for has moved or no longer exists.',
   },
   {
     _id: 'page-about',

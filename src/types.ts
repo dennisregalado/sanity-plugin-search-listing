@@ -28,6 +28,37 @@ export interface SearchListingFallbacks {
   description?: SearchListingFallbackSource | SearchListingFallbackSource[]
 }
 
+/**
+ * The site document, read live while the Studio is open:
+ *
+ * - Its listing (`field`) shows the site's address alone, has no URL handle, its title field
+ *   reads "Site title", and its title, description and image are the fallback for every other
+ *   listing (before the plugin's `fallbacks`).
+ * - Each page a route points to shows that route (`https://acme.com › /`, `› 404`) instead of
+ *   a URL handle. The homepage (`/`) falls back to the site's listing rather than its own
+ *   fields; other routed pages read their own fields first.
+ *
+ * ```ts
+ * searchListing({
+ *   site: {
+ *     document: 'preferences',
+ *     routes: {'/': 'homepage', '/collections/all': 'shopAll', '404': 'notFoundPage'},
+ *   },
+ * })
+ * ```
+ */
+export interface SearchListingSiteOptions {
+  /** The site document's `_id`. */
+  document: string
+  /** Its `seo` field. @defaultValue `'seo'` */
+  field?: string
+  /**
+   * Fixed routes and the page at each: the name of a reference field on the site document
+   * (`'homepage'`), or a GROQ query for the page's `_id` (`{query, params?}`).
+   */
+  routes?: Record<string, string | {query: string; params?: Record<string, string>}>
+}
+
 export interface SearchListingPluginOptions {
   /**
    * The site name shown above the search result preview.
@@ -54,6 +85,12 @@ export interface SearchListingPluginOptions {
    * @defaultValue `true` (omits `slug`, appends `' Copy'`)
    */
   duplicate?: boolean | {omit?: string[]; titleSuffix?: string | false}
+  /**
+   * The site document: a singleton (such as `preferences`) whose listing is the site's own
+   * and whose reference fields say which pages live at fixed routes. See
+   * `SearchListingSiteOptions`.
+   */
+  site?: SearchListingSiteOptions
 }
 
 export type SearchListingValue = {
@@ -88,10 +125,11 @@ export interface SearchListingFieldOptions {
    */
   fallbacks?: SearchListingFallbacks
   /**
-   * The site's own listing, set on a settings or home page document. It has no URL handle,
-   * the preview shows the host and `/`, the description may run to 320 characters, and the
-   * title field reads "Home page title". Title and description skip the document's own fields
-   * and fall back to the plugin's `fallbacks`; this field's `fallbacks` still come first.
+   * The site's own listing, set on a settings document when the `site` plugin option is not
+   * used (prefer `site`, which also routes the homepage and 404 page). It has no URL handle,
+   * the preview shows the host alone, the description may run to 320 characters, and the
+   * title field reads "Site title". Title and description skip the document's own fields and
+   * fall back to the plugin's `fallbacks`; this field's `fallbacks` still come first.
    */
   home?: boolean
   /**

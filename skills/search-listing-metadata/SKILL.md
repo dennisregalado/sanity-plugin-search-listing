@@ -61,8 +61,8 @@ metadata: {
 }
 
 // Homepage: listing only. Homepage documents often have internal titles ("SU26 HP"), so
-// the head component falls back to the settings listing, which the Studio labels
-// "Home page title" on site-wide documents.
+// the head component falls back to the settings listing (the plugin's `site` document, whose
+// title field the Studio labels "Site title"), as the Studio preview does.
 metadata: {title: firstText(home.seo?.title), description: firstText(home.seo?.description), image: firstImage(home.seo?.image)}
 
 // Shopify product

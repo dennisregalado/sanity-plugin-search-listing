@@ -37,13 +37,17 @@ import {useFallbacks, useResolvedSlugFallback} from './hooks'
 import {getFieldOptions, getPathPrefixFromOptions, resolveFieldOptions} from './options'
 import {FallbackImageContext} from './SearchListingImage'
 import {SearchListingPreview} from './SearchListingPreview'
+import {isRootRoute, type NormalizedSite} from './site'
 import type {StudioFormDocument} from './types'
+import {useSiteRole} from './useSiteRole'
 import {getFallbackImageValue, getImageOnlyValue, hasImage, resolveSiteUrlOption} from './utils'
 
 export type SearchListingInputProps = ObjectInputProps & {
   siteName?: string
   /** The plugin's `siteUrl`, normalized. */
   siteUrl?: string
+  /** The plugin's `site` option, normalized. */
+  site?: NormalizedSite
   pluginFallbacks?: SearchListingFallbacks
 }
 
@@ -79,8 +83,13 @@ export function SearchListingInput(props: SearchListingInputProps) {
   const fieldOptions = getFieldOptions(props, schema, document?._type)
   const pathPrefix = getPathPrefixFromOptions(fieldOptions) || fieldPathPrefix || '/'
   const siteUrl = resolveSiteUrlOption(fieldOptions.siteUrl, 'field') ?? props.siteUrl ?? null
-  const resolvedOptions = React.useMemo(() => resolveFieldOptions(fieldOptions), [fieldOptions])
-  // `home` and `handle: false` mark a document that lives at a fixed URL (its `pathPrefix`).
+  // The site document's own listing, a page at a fixed route, or neither (`site` option).
+  const siteRole = useSiteRole(props.site, document?._id, props.path[0])
+  const resolvedOptions = React.useMemo(
+    () => resolveFieldOptions(fieldOptions, siteRole),
+    [fieldOptions, siteRole],
+  )
+  // `home`, a route and `handle: false` mark a document that lives at a fixed URL.
   const hasHandle = resolvedOptions.hasHandle
   const slugFallback = useResolvedSlugFallback(document, {
     disabled: !hasHandle,
@@ -90,7 +99,8 @@ export function SearchListingInput(props: SearchListingInputProps) {
     document,
     fieldOptions.fallbacks as SearchListingFallbacks | undefined,
     props.pluginFallbacks,
-    resolvedOptions.home,
+    // The site's own listing and the homepage skip their document's own title and description.
+    resolvedOptions.home || isRootRoute(resolvedOptions.route),
   )
   const metadataMembers = React.useMemo(
     () =>

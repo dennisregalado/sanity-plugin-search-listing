@@ -25,6 +25,7 @@ import {
   SearchListingInput,
   type SearchListingInputProps,
 } from './studio/SearchListingInput'
+import {getSiteFallbacks, mergeFallbacks, normalizeSiteOption} from './studio/site'
 import {resolveSiteUrlOption} from './studio/utils'
 import {isUrlHandleUnique} from './studio/validation'
 import type {SearchListingPluginOptions} from './types'
@@ -32,7 +33,9 @@ import type {SearchListingPluginOptions} from './types'
 export const searchListing = definePlugin<SearchListingPluginOptions | void>((options) => {
   const siteName = options?.siteName
   const siteUrl = resolveSiteUrlOption(options?.siteUrl, 'plugin')
-  const pluginFallbacks = options?.fallbacks
+  const site = normalizeSiteOption(options?.site)
+  // The site document's listing first, then the plugin's own fallbacks.
+  const pluginFallbacks = mergeFallbacks(site && getSiteFallbacks(site), options?.fallbacks)
   const duplicateOption = options?.duplicate ?? true
   const duplicateOmit =
     typeof duplicateOption === 'object' ? (duplicateOption.omit ?? ['slug']) : ['slug']
@@ -51,6 +54,7 @@ export const searchListing = definePlugin<SearchListingPluginOptions | void>((op
           siteName,
           siteUrl,
           pluginFallbacks,
+          site,
         } as SearchListingInputProps),
     },
     fields: [
@@ -74,7 +78,7 @@ export const searchListing = definePlugin<SearchListingPluginOptions | void>((op
         validation: (rule) =>
           rule
             .custom(async (value, context) => {
-              const {maxLength} = getValidationFieldOptions(context)
+              const {maxLength} = getValidationFieldOptions(context, site)
               return typeof value === 'string' && value.length > maxLength.title
                 ? getValidationMessage(context, 'validation.title-too-long')
                 : true
@@ -94,7 +98,7 @@ export const searchListing = definePlugin<SearchListingPluginOptions | void>((op
         validation: (rule) =>
           rule
             .custom(async (value, context) => {
-              const {maxLength} = getValidationFieldOptions(context)
+              const {maxLength} = getValidationFieldOptions(context, site)
 
               if (typeof value === 'string' && value.length > maxLength.description) {
                 return getValidationMessage(context, 'validation.description-too-long')
@@ -108,7 +112,7 @@ export const searchListing = definePlugin<SearchListingPluginOptions | void>((op
         name: 'url',
         title: 'URL handle',
         type: 'slug',
-        // Not shown for `home` or `handle: false`: the input leaves the member out.
+        // Not shown for `home`, a routed page or `handle: false`: the input leaves it out.
         options: {
           isUnique: isUrlHandleUnique,
         },

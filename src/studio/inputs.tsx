@@ -39,13 +39,13 @@ const HANDLE_FONT_SIZE = 2
 const HANDLE_PADDING = 3
 
 /**
- * The title field, labelled in the Studio's language: "Home page title" on a `home` document.
+ * The title field, labelled in the Studio's language: "Site title" on the site's own listing.
  * Field titles in the schema can't be translated, so the listing's fields set their own.
  */
 export function HomePageTitleField(props: StringFieldProps) {
   const {home} = React.useContext(FieldOptionsContext)
   const {t} = useTranslation(searchListingLocaleNamespace)
-  const title = home ? t('field.title.home-title') : t('field.title.title')
+  const title = home ? t('field.title.site-title') : t('field.title.title')
 
   return props.renderDefault({
     ...props,

@@ -1,17 +1,29 @@
 import type {SlugOptions} from '../resolveSlug'
+import {type NormalizedSite, resolveSiteRole, type SiteRole} from './site'
 
 /** The `seo` field's options with their defaults applied. */
 export type ResolvedFieldOptions = {
+  /** The site's own listing: `home: true`, or the `site` plugin option's document. */
   home: boolean
-  /** Whether the document has a URL handle of its own (not `home`, not `handle: false`). */
+  /** The fixed route of a page the site document points to, such as `/` or `404`. */
+  route: string | undefined
+  /** Whether the document has a URL handle of its own (not `home`, a route, or `handle: false`). */
   hasHandle: boolean
   maxLength: {title: number; description: number}
   slug: SlugOptions | undefined
   price: {path: string; currency: string} | undefined
 }
 
-export function resolveFieldOptions(options: Record<string, unknown>): ResolvedFieldOptions {
-  const home = options.home === true
+/**
+ * The field's `options` with their defaults, and its `role` given the site document: the
+ * site's own listing behaves like `home: true`, a routed page has no URL handle.
+ */
+export function resolveFieldOptions(
+  options: Record<string, unknown>,
+  role?: SiteRole,
+): ResolvedFieldOptions {
+  const home = options.home === true || role?.kind === 'site'
+  const route = role?.kind === 'route' ? role.path : undefined
   const maxLength = isRecord(options.maxLength) ? options.maxLength : {}
   const preview = isRecord(options.preview) ? options.preview : {}
   const positive = (value: unknown, fallback: number) =>
@@ -19,7 +31,8 @@ export function resolveFieldOptions(options: Record<string, unknown>): ResolvedF
 
   return {
     home,
-    hasHandle: !home && options.handle !== false,
+    route,
+    hasHandle: !home && !route && options.handle !== false,
     maxLength: {
       title: positive(maxLength.title, 70),
       description: positive(maxLength.description, home ? 320 : 160),
@@ -127,11 +140,17 @@ export function getSeoOptionsAtPath(input: {
 }
 
 /** The `seo` field's options, from validation: walks its document type's schema to the field. */
-export function getValidationFieldOptions(context: {
-  document?: {_type?: unknown} | null
-  path?: unknown[]
-  schema?: {get?: (typeName: string) => unknown}
-}): ResolvedFieldOptions {
+export function getValidationFieldOptions(
+  context: {
+    document?: {_id?: unknown; _type?: unknown} | null
+    path?: unknown[]
+    schema?: {get?: (typeName: string) => unknown}
+  },
+  /** The `site` plugin option: its document's own listing validates like `home`. */
+  site?: NormalizedSite,
+): ResolvedFieldOptions {
+  // Routes don't change what is valid, so only the site document's own role is needed here.
+  const role = resolveSiteRole(site, null, context.document?._id, context.path?.[0])
   return resolveFieldOptions(
     getSeoOptionsAtPath({
       schema: context.schema,
@@ -139,6 +158,7 @@ export function getValidationFieldOptions(context: {
       path: context.path,
       document: context.document,
     }),
+    role,
   )
 }
 

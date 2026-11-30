@@ -20,7 +20,7 @@ const searchListingNorwegian: Record<SearchListingLocaleResourceKeys, string> = 
   'edit-toggle.level.info': 'Merknader',
   'edit-toggle.problem': '{{title}}: {{message}}',
   'field.title.title': 'Sidetittel',
-  'field.title.home-title': 'Tittel på forsiden',
+  'field.title.site-title': 'Tittel for nettstedet',
   'field.description.title': 'Metabeskrivelse',
   'field.url.title': 'URL-adresse',
   'field.description.home-placeholder': 'Skriv en beskrivelse som vises i søkemotorer som Google',
