@@ -16,7 +16,7 @@
 
 ### Changed
 
-- The "Edit listing" button is an Edit/Done toggle on the listing's first line, beside the site name, so the image stays flush under the field title. While closed it takes the tone of the hidden fields' warnings or errors and lists them in its tooltip.
+- The "Edit listing" button is an Edit/Done toggle in the field's title row, with the image flush under the title. The `seo` field no longer shows Sanity's field actions menu or comment button. While closed it takes the tone of the hidden fields' warnings or errors and lists them in its tooltip.
 - The price line uses the full currency format in the Studio's locale (`$1,299.00`, was `$1.3K`).
 - The preview title uses the theme's link colour, shows a muted "Untitled" without a title, and the breadcrumb ends in a "url-handle" placeholder when a handle is missing.
 - The slug preview computes the slug locally on each title change from one live query per type (no refetch, no 300 ms delay).

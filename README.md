@@ -163,7 +163,7 @@ defineField({
 
 ## Editing
 
-The listing shows the preview; the fields behind it open with **Edit**, at the end of the listing's first line (**Done** closes them). Edit mode also opens when focus moves to a hidden field (a click in the validation panel, a link, presence), and once on its own when a hidden field gets an error. While it is closed, the toggle takes the colour of the hidden fields' most severe warning or error and lists them in its tooltip.
+The listing shows the preview; the fields behind it open with **Edit**, in the field's title row (**Done** closes them). The `seo` field has no field actions menu or comment button, so that row is the toggle's. Edit mode also opens when focus moves to a hidden field (a click in the validation panel, a link, presence), and once on its own when a hidden field gets an error. While it is closed, the toggle takes the colour of the hidden fields' most severe warning or error and lists them in its tooltip.
 
 Focusing an empty title, description or URL handle selects its fallback, so typing replaces it; the arrow and End keys keep it.
 

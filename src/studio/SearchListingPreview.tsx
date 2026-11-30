@@ -1,4 +1,4 @@
-import {Box, Flex, Stack, Text} from '@sanity/ui'
+import {Stack, Text} from '@sanity/ui'
 import React from 'react'
 import {useCurrentLocale, useFormValue, useTranslation, useWorkspace} from 'sanity'
 
@@ -19,14 +19,7 @@ import {clipText, getFieldText, getPathBreadcrumbSegments, getPricePreview} from
 /** Search results link their title; the Card's link colour reads well in light and dark. */
 const TITLE_STYLE: React.CSSProperties = {color: 'var(--card-link-fg-color)'}
 
-/** The action's button is taller than the site name's line; let it overflow it evenly. */
-const ACTION_STYLE: React.CSSProperties = {marginBlock: -8}
-
-/**
- * The listing as a search result. `action` (the Edit toggle) sits at the end of its first line,
- * so the image stays flush under the field title.
- */
-export function SearchListingPreview({action}: {action?: React.ReactNode} = {}) {
+export function SearchListingPreview() {
   const document = useFormValue([]) as StudioFormDocument
   const workspace = useWorkspace()
   const locale = useCurrentLocale()
@@ -56,13 +49,7 @@ export function SearchListingPreview({action}: {action?: React.ReactNode} = {}) 
     <Stack gap={2}>
       <Stack gap={4}>
         <Stack gap={2}>
-          <Flex align="center" gap={2}>
-            <Box flex={1}>
-              <Text>{siteName || workspace.title}</Text>
-            </Box>
-            {/* Pulled into the line's height, so the button doesn't push the breadcrumb down. */}
-            {action && <Box style={ACTION_STYLE}>{action}</Box>}
-          </Flex>
+          <Text>{siteName || workspace.title}</Text>
           <Text size={1} muted>
             {[siteUrl, ...pathSegments].filter(Boolean).join(' › ')}
             {missingHandle && (

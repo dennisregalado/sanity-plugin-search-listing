@@ -1,5 +1,5 @@
 import {EditIcon} from '@sanity/icons/Edit'
-import {Button, Stack, Text} from '@sanity/ui'
+import {Box, Button, Stack, Text} from '@sanity/ui'
 import {Tooltip} from '@sanity/ui/tooltip'
 import React from 'react'
 import {
@@ -47,12 +47,27 @@ export type SearchListingInputProps = ObjectInputProps & {
   pluginFallbacks?: SearchListingFallbacks
 }
 
+/** Anchors the Edit toggle, so the listing itself starts flush under the field title. */
+const LISTING_STYLE: React.CSSProperties = {position: 'relative'}
+
+/**
+ * The toggle sits in the field's header row: raised above the listing and centred on the title.
+ * The field renders without its own actions (see `SearchListingField`), so the row is free.
+ */
+const TOGGLE_STYLE: React.CSSProperties = {position: 'absolute', right: 0, top: -33, zIndex: 1}
+
 export function SearchListingField(props: ObjectFieldProps) {
   const pathPrefix = getPathPrefixFromOptions(props.schemaType.options) || '/'
 
   return (
     <PathPrefixContext.Provider value={pathPrefix}>
-      {props.renderDefault(props)}
+      {props.renderDefault({
+        ...props,
+        // No field actions or comment button: the header row holds the Edit toggle instead.
+        actions: [],
+        // eslint-disable-next-line camelcase -- Sanity's prop name for the field's comment button
+        __internal_comments: undefined,
+      })}
     </PathPrefixContext.Provider>
   )
 }
@@ -149,23 +164,25 @@ export function SearchListingInput(props: SearchListingInputProps) {
           <HasHandleContext.Provider value={hasHandle}>
             <FallbacksContext.Provider value={fallbacks}>
               <FieldOptionsContext.Provider value={resolvedOptions}>
-                <Stack gap={5}>
-                  {imageField}
-                  <SearchListingPreview
-                    action={
-                      <EditToggle
-                        isEditing={isEditing}
-                        problems={hiddenProblems}
-                        onToggle={handleEditToggle}
-                      />
-                    }
-                  />
-                  {isEditing &&
-                    props.renderDefault({
-                      ...props,
-                      members: metadataMembers,
-                    })}
-                </Stack>
+                <Box style={LISTING_STYLE}>
+                  {/* Raised into the field's header row, beside its title. */}
+                  <Box style={TOGGLE_STYLE}>
+                    <EditToggle
+                      isEditing={isEditing}
+                      problems={hiddenProblems}
+                      onToggle={handleEditToggle}
+                    />
+                  </Box>
+                  <Stack gap={5}>
+                    {imageField}
+                    <SearchListingPreview />
+                    {isEditing &&
+                      props.renderDefault({
+                        ...props,
+                        members: metadataMembers,
+                      })}
+                  </Stack>
+                </Box>
               </FieldOptionsContext.Provider>
             </FallbacksContext.Provider>
           </HasHandleContext.Provider>
