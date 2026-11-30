@@ -125,3 +125,13 @@ scenarios.push(
     )
     .map(nb),
 )
+
+scenarios.push({
+  // Hovering the field shows Sanity's own field actions (… and comments) in its header.
+  name: 'page-preview-hover',
+  path: '/structure/page;page-about',
+  run: async ({page, field}) => {
+    await field.hover({position: {x: 200, y: 10}})
+    await page.waitForTimeout(600)
+  },
+})

@@ -1,5 +1,5 @@
 import {EditIcon} from '@sanity/icons/Edit'
-import {Button, Flex, Stack, Text} from '@sanity/ui'
+import {Button, Stack, Text} from '@sanity/ui'
 import {Tooltip} from '@sanity/ui/tooltip'
 import React from 'react'
 import {
@@ -149,23 +149,22 @@ export function SearchListingInput(props: SearchListingInputProps) {
           <HasHandleContext.Provider value={hasHandle}>
             <FallbacksContext.Provider value={fallbacks}>
               <FieldOptionsContext.Provider value={resolvedOptions}>
-                <Stack gap={3}>
-                  <Flex justify="flex-end">
-                    <EditToggle
-                      isEditing={isEditing}
-                      problems={hiddenProblems}
-                      onToggle={handleEditToggle}
-                    />
-                  </Flex>
-                  <Stack gap={5}>
-                    {imageField}
-                    <SearchListingPreview />
-                    {isEditing &&
-                      props.renderDefault({
-                        ...props,
-                        members: metadataMembers,
-                      })}
-                  </Stack>
+                <Stack gap={5}>
+                  {imageField}
+                  <SearchListingPreview
+                    action={
+                      <EditToggle
+                        isEditing={isEditing}
+                        problems={hiddenProblems}
+                        onToggle={handleEditToggle}
+                      />
+                    }
+                  />
+                  {isEditing &&
+                    props.renderDefault({
+                      ...props,
+                      members: metadataMembers,
+                    })}
                 </Stack>
               </FieldOptionsContext.Provider>
             </FallbacksContext.Provider>
