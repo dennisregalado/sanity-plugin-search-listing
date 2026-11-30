@@ -16,6 +16,33 @@ import {shopifyProduct} from './presets'
 const GLOBAL_IMAGE = {query: '*[_id == "preferences"][0].seo.image', label: 'Preferences'}
 
 describe('getFallbackSources', () => {
+  it('skips the document defaults on a home listing and uses the plugin fallbacks', () => {
+    const plugin = {
+      title: {query: '*[_id == "site"][0].title', label: 'Site'},
+      description: 'tagline',
+    }
+    const paths = (sources: ReturnType<typeof getFallbackSources>) =>
+      sources.map((s) => (s.kind === 'path' ? s.path : s.query))
+
+    expect(paths(getFallbackSources('title', undefined, plugin, {home: true}))).toEqual([
+      '*[_id == "site"][0].title',
+    ])
+    expect(paths(getFallbackSources('description', undefined, plugin, {home: true}))).toEqual([
+      'tagline',
+    ])
+    expect(getFallbackSources('title', undefined, undefined, {home: true})).toEqual([])
+  })
+
+  it("lets a home listing's own fallbacks override, before the plugin's", () => {
+    const sources = getFallbackSources(
+      'title',
+      {title: 'headline'},
+      {title: 'siteTitle'},
+      {home: true},
+    )
+    expect(sources.map((s) => s.kind === 'path' && s.path)).toEqual(['headline', 'siteTitle'])
+  })
+
   it('reads title and description from the document by default', () => {
     expect(
       getFallbackSources('title', undefined, undefined).map((s) => s.kind === 'path' && s.path),
