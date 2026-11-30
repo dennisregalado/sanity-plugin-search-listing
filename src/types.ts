@@ -89,8 +89,9 @@ export interface SearchListingFieldOptions {
   fallbacks?: SearchListingFallbacks
   /**
    * The site's own listing, set on a settings or home page document. It has no URL handle,
-   * the preview shows the host, the description may run to 320 characters, and the title
-   * field reads "Home page title".
+   * the preview shows the host and `/`, the description may run to 320 characters, and the
+   * title field reads "Home page title". Title and description skip the document's own fields
+   * and fall back to the plugin's `fallbacks`; this field's `fallbacks` still come first.
    */
   home?: boolean
   /**

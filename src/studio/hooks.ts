@@ -31,6 +31,8 @@ export function useFallbacks(
   document: StudioFormDocument,
   fieldFallbacks: SearchListingFallbacks | undefined,
   pluginFallbacks: SearchListingFallbacks | undefined,
+  /** A `home` listing skips the document defaults (see `getFallbackSources`). */
+  home = false,
 ): ResolvedFallbacks {
   const documentStore = useDocumentStore()
   const id = getCanonicalDocumentId(document?._id)
@@ -41,10 +43,10 @@ export function useFallbacks(
       Object.fromEntries(
         FALLBACK_FIELDS.map((field) => [
           field,
-          getFallbackSources(field, fieldFallbacks, pluginFallbacks),
+          getFallbackSources(field, fieldFallbacks, pluginFallbacks, {home}),
         ]),
       ) as Record<FallbackField, NormalizedSource[]>,
-    [fieldFallbacks, pluginFallbacks],
+    [fieldFallbacks, pluginFallbacks, home],
   )
 
   const querySources = React.useMemo(() => {

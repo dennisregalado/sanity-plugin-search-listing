@@ -60,6 +60,8 @@ export const schemaTypes = [
     type: 'document',
     fields: [
       defineField({name: 'title', type: 'string'}),
+      defineField({name: 'siteTitle', title: 'Site title', type: 'string'}),
+      defineField({name: 'tagline', type: 'text', rows: 2}),
       defineField({
         name: 'seo',
         title: 'Search engine listing',

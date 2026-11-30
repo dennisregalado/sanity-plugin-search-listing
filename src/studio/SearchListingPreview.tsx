@@ -30,6 +30,7 @@ export function SearchListingPreview() {
   const options = React.useContext(FieldOptionsContext)
   const slugFallback = React.useContext(SlugFallbackContext)
   const hasHandle = React.useContext(HasHandleContext)
+  // The home page lives at the root: its breadcrumb ends in `/` (`https://acme.com › /`).
   const pathSegments = options.home
     ? []
     : getPathBreadcrumbSegments(pathPrefix, hasHandle ? slugFallback : '')
@@ -51,7 +52,7 @@ export function SearchListingPreview() {
         <Stack gap={2}>
           <Text>{siteName || workspace.title}</Text>
           <Text size={1} muted>
-            {[siteUrl, ...pathSegments].filter(Boolean).join(' › ')}
+            {[siteUrl, ...(options.home ? ['/'] : pathSegments)].filter(Boolean).join(' › ')}
             {missingHandle && (
               <>
                 {siteUrl || pathSegments.length ? ' › ' : ''}

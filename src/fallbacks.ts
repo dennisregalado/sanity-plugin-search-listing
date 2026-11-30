@@ -39,16 +39,19 @@ export const defaultFallbacks: {
 /**
  * The sources for one field, in the order they are tried: the field's own `fallbacks`
  * (or the document defaults when it sets none for this field), then the plugin's.
+ *
+ * A `home` listing is the site's own, so it skips the document defaults (a settings
+ * document's `title` is rarely the home page's title) and falls back to the plugin's
+ * site-wide fallbacks; its field's own `fallbacks` still come first.
  */
 export function getFallbackSources(
   field: FallbackField,
   fieldFallbacks: SearchListingFallbacks | undefined,
   pluginFallbacks: SearchListingFallbacks | undefined,
+  options: {home?: boolean} = {},
 ): NormalizedSource[] {
-  const own =
-    fieldFallbacks && field in fieldFallbacks
-      ? fieldFallbacks[field]
-      : DEFAULT_FIELD_FALLBACKS[field]
+  const defaults = options.home ? [] : DEFAULT_FIELD_FALLBACKS[field]
+  const own = fieldFallbacks && field in fieldFallbacks ? fieldFallbacks[field] : defaults
 
   return [...toArray(own), ...toArray(pluginFallbacks?.[field])].flatMap(normalizeSource)
 }

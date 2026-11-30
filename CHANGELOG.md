@@ -21,6 +21,7 @@
 - The preview title uses the theme's link colour, shows a muted "Untitled" without a title, and the breadcrumb ends in a "url-handle" placeholder when a handle is missing.
 - The slug preview computes the slug locally on each title change from one live query per type (no refetch, no 300 ms delay).
 - `home: true` inputs use the same fallbacks as the preview.
+- `home: true` listings fall back to the plugin's `fallbacks` for title and description instead of the document's own `title`/`name`/`description`; the field's own `fallbacks` still override. Their breadcrumb ends in `/`.
 
 ### Fixed
 

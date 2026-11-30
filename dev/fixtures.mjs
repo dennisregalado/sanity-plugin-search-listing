@@ -32,7 +32,10 @@ export const documents = [
     _createdAt: now,
     _updatedAt: now,
     _rev: 'r1',
-    title: 'Acme Store',
+    // A settings document's own title: what the home listing must not fall back to.
+    title: 'Site settings',
+    siteTitle: 'Acme Store | Durable everyday goods',
+    tagline: 'Durable everyday goods, made in small batches and built to last for years.',
     seo: {
       _type: 'seo',
       image: {_type: 'image', asset: {_type: 'reference', _ref: IMAGE_ASSET_ID}},

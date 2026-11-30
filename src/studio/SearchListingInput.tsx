@@ -90,6 +90,7 @@ export function SearchListingInput(props: SearchListingInputProps) {
     document,
     fieldOptions.fallbacks as SearchListingFallbacks | undefined,
     props.pluginFallbacks,
+    resolvedOptions.home,
   )
   const metadataMembers = React.useMemo(
     () =>
