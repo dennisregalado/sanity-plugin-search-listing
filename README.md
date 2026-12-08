@@ -447,6 +447,6 @@ export default defineConfig({
 
 ## Development
 
-`dev/` has a workbench Studio running the plugin from `src/` against a mocked Content Lake, for checking and screenshotting UI changes without a Sanity project (`npm run dev:studio`, `npm run screenshot`). See [`dev/README.md`](dev/README.md). Before a pull request, run `npm run lint && npm run typecheck && npm test && npm run build`.
+`dev/` has a workbench Studio running the plugin from `src/` against a mocked Content Lake, for checking and screenshotting UI changes without a Sanity project (`npm run dev:studio`, `npm run screenshot`). See [`dev/README.md`](dev/README.md). Development needs Node.js 24.11 or later (for `@sanity/plugin-kit`). Before a pull request, run `npm run lint && npm run typecheck && npm test && npm run build`. `npm run build` rewrites `exports` in `package.json` with `source` conditions and keeps the published map in `publishConfig.exports`; `npm pack` and `npm publish` pack that map as `exports` (`scripts/publish-exports.mjs`).
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).

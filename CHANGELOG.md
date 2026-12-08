@@ -11,6 +11,7 @@
 ### Changed
 
 - The plugin uses only Sanity's public API. The fallback-source popover renders the source document through the input's `renderPreview`, and the "published at" caution on the URL handle reads the document store's edit state instead of the internal `useEditState`.
+- The published `exports` map uses plain paths (`"./slug": "./dist/slug.js"`, was `import`/`default` conditions to the same files). Built with `@sanity/pkg-utils` 14 and `@sanity/plugin-kit` 12; shared chunks in `dist` have content-hashed names.
 
 ## 2.1.0 - 2026-11-30
 
