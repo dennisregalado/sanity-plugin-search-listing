@@ -9,8 +9,8 @@ import {
   useClient,
   useFormValue,
   useSchema,
-  useTranslation,
 } from 'sanity'
+import {useTranslation} from 'sanity/i18n'
 
 import {getImageUrl} from '../fallbacks'
 import {searchListingLocaleNamespace} from '../i18n'
@@ -146,7 +146,7 @@ export function SearchListingInput(props: SearchListingInputProps) {
   let imageField: React.ReactNode
   if (fallbackImageUrl) {
     imageField = (
-      <FallbackSource source={fallbacks.image!.source}>
+      <FallbackSource source={fallbacks.image!.source} renderPreview={props.renderPreview}>
         <FallbackImage url={fallbackImageUrl} />
       </FallbackSource>
     )
@@ -162,7 +162,9 @@ export function SearchListingInput(props: SearchListingInputProps) {
       </FallbackImageContext.Provider>
     )
     imageField = fallbackImage ? (
-      <FallbackSource source={fallbacks.image!.source}>{imageInput}</FallbackSource>
+      <FallbackSource source={fallbacks.image!.source} renderPreview={props.renderPreview}>
+        {imageInput}
+      </FallbackSource>
     ) : (
       imageInput
     )

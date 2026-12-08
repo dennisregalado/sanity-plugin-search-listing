@@ -12,10 +12,10 @@ import {
   type SlugValue,
   type StringFieldProps,
   type StringInputProps,
-  useEditState,
+  useDocumentStore,
   useFormValue,
-  useTranslation,
 } from 'sanity'
+import {useTranslation} from 'sanity/i18n'
 
 import {searchListingLocaleNamespace} from '../i18n'
 import {getCanonicalDocumentId, type SlugDocument} from '../resolveSlug'
@@ -281,14 +281,35 @@ export function UrlHandleInput(props: SlugInputProps) {
 
 /**
  * The slug the published document is served at, when `handle` would move it (see
- * `getMovedPublishedSlug`). Read from the Studio's own document state, so no extra query.
+ * `getMovedPublishedSlug`). Read from the Studio's own document state (the edit state the
+ * document pane already listens to), so no extra query.
  */
 function useMovedPublishedSlug(document: StudioFormDocument, handle: string): string {
   const options = React.useContext(FieldOptionsContext)
+  const published = usePublishedDocument(document)
+  return getMovedPublishedSlug(published, handle, options.slug)
+}
+
+/** The published version of the form's document, or `null` while unpublished or loading. */
+function usePublishedDocument(document: StudioFormDocument): SlugDocument | null {
+  const documentStore = useDocumentStore()
   const id = getCanonicalDocumentId(document?._id)
   const type = typeof document?._type === 'string' ? document._type : ''
-  const {published} = useEditState(id, type, 'low')
-  return getMovedPublishedSlug(published as SlugDocument | null, handle, options.slug)
+  const [state, setState] = React.useState<{key: string; published: SlugDocument | null}>()
+  const key = `${id}:${type}`
+
+  React.useEffect(() => {
+    if (!id || !type) return undefined
+    const subscription = documentStore.pair.editState(id, type).subscribe({
+      next: (editState) =>
+        setState({key, published: (editState.published as SlugDocument | null) ?? null}),
+      error: () => setState({key, published: null}),
+    })
+    return () => subscription.unsubscribe()
+  }, [documentStore, id, type, key])
+
+  // A state from another document (or none yet) is ignored.
+  return state?.key === key ? state.published : null
 }
 
 /** The field this input edits (`title` or `description`): the last segment of its path. */
