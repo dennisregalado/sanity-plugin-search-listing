@@ -63,3 +63,6 @@ dist
 dev/screenshots
 dev/studio/.sanity
 dev/studio/dist
+
+# Manifest backup while packing (scripts/publish-exports.mjs)
+.package.json.prepack

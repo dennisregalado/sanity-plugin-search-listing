@@ -4,7 +4,8 @@
  * Listed before US English, so the Studio still opens in English; the `nb-*` screenshot
  * scenarios pick this locale.
  */
-import {defineLocale, defineLocaleResourceBundle} from 'sanity'
+import {defineLocale} from 'sanity'
+import {defineLocaleResourceBundle} from 'sanity/i18n'
 
 import {searchListingLocaleNamespace, type SearchListingLocaleResourceKeys} from '../../src'
 

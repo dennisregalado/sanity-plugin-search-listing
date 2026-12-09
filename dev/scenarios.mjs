@@ -58,7 +58,8 @@ scenarios.push({
 /** Opens the document's validation panel and clicks the message that mentions `text`. */
 const clickValidationMessage = async (page, text) => {
   await page.getByRole('button', {name: 'Validation'}).click()
-  await page.getByText(text).last().click()
+  // The listing's Edit toggle also holds the message, hidden: click the panel's visible one.
+  await page.getByText(text).filter({visible: true}).last().click()
   await page.waitForTimeout(1000)
 }
 

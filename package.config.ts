@@ -21,9 +21,15 @@ export default defineConfig({
     },
   },
 
-  // Remove this block to enable strict export validation
-  extract: {
-    checkTypes: false,
+  strictOptions: {
+    // Deliberate: the plugin uses the Studio's own `@sanity/ui` and `@sanity/icons` (which
+    // `sanity` installs) as optional peers, so a Studio never gets a second copy.
+    noSanityUiPeerDependency: 'off',
+    noSanityIconsPeerDependency: 'off',
+  },
+
+  // Remove this block to enable strict release-tag validation
+  tsdoc: {
     rules: {
       'ae-incompatible-release-tags': 'off',
       'ae-internal-missing-underscore': 'off',

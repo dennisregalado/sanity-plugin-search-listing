@@ -2,7 +2,8 @@ import {Box, Card, Stack, Text} from '@sanity/ui'
 import {Popover} from '@sanity/ui/popover'
 import {Tooltip} from '@sanity/ui/tooltip'
 import React from 'react'
-import {Preview, useDocumentStore, useFormValue, useSchema, useTranslation} from 'sanity'
+import {type RenderPreviewCallback, useDocumentStore, useFormValue, useSchema} from 'sanity'
+import {useTranslation} from 'sanity/i18n'
 import {useIntentLink} from 'sanity/router'
 
 import {type NormalizedSource, splitDocumentQuery} from '../fallbacks'
@@ -34,9 +35,12 @@ export function FallbackImage({url}: {url: string}) {
  */
 export function FallbackSource({
   source,
+  renderPreview,
   children,
 }: {
   source: NormalizedSource
+  /** The input's `renderPreview`, which renders the source document's preview. */
+  renderPreview: RenderPreviewCallback
   children: React.ReactNode
 }) {
   const document = useFormValue([]) as StudioFormDocument
@@ -55,7 +59,11 @@ export function FallbackSource({
                 {t('fallback-image.from-document')}
               </Text>
             </Box>
-            <FallbackSourceLink {...sourceDocument} schemaType={sourceSchemaType} />
+            <FallbackSourceLink
+              {...sourceDocument}
+              schemaType={sourceSchemaType}
+              renderPreview={renderPreview}
+            />
           </Stack>
         }
       >
@@ -134,17 +142,19 @@ export function FallbackSourceLink({
   type,
   path,
   schemaType,
+  renderPreview,
 }: {
   id: string
   type: string
   path: string
   schemaType: NonNullable<ReturnType<ReturnType<typeof useSchema>['get']>>
+  renderPreview: RenderPreviewCallback
 }) {
   const {href, onClick} = useIntentLink({intent: 'edit', params: {id, type, path}})
 
   return (
     <Card as="a" href={href} onClick={onClick} radius={2} padding={1} __unstable_focusRing>
-      <Preview schemaType={schemaType} value={{_id: id, _type: type}} layout="compact" />
+      {renderPreview({schemaType, value: {_id: id, _type: type}, layout: 'compact'})}
     </Card>
   )
 }

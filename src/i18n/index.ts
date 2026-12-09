@@ -1,4 +1,4 @@
-import {defineLocaleResourceBundle} from 'sanity'
+import {defineLocaleResourceBundle} from 'sanity/i18n'
 
 import type {SearchListingLocaleResourceKeys} from './resources'
 
@@ -6,7 +6,8 @@ export type {SearchListingLocaleResourceKeys} from './resources'
 
 /**
  * The i18n namespace of the plugin's Studio strings. Add a locale with
- * `defineLocaleResourceBundle({locale: 'nb-NO', namespace: searchListingLocaleNamespace, resources})`.
+ * `defineLocaleResourceBundle({locale: 'nb-NO', namespace: searchListingLocaleNamespace, resources})`
+ * from `sanity/i18n`.
  *
  * @public
  */

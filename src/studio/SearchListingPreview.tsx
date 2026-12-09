@@ -1,6 +1,7 @@
 import {Stack, Text} from '@sanity/ui'
 import React from 'react'
-import {useCurrentLocale, useFormValue, useTranslation, useWorkspace} from 'sanity'
+import {useFormValue, useWorkspace} from 'sanity'
+import {useCurrentLocale, useTranslation} from 'sanity/i18n'
 
 import {getPathValue} from '../fallbacks'
 import {searchListingLocaleNamespace} from '../i18n'

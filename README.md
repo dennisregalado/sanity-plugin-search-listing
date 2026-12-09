@@ -53,7 +53,13 @@ A skill you edit locally is kept on the next sync (`--force` replaces it). `npx 
 npm install sanity-plugin-search-listing
 ```
 
-The Studio plugin requires Sanity 6. It uses the Studio's own `@sanity/ui` (4) and `@sanity/icons` (5), which `sanity` already installs, so they are peer dependencies rather than bundled copies. For Sanity 5, stay on 1.3.x.
+The Studio plugin requires Sanity Studio 7 (`sanity` ^7), with React 19.3 and Node.js 22.21 or later. It uses the Studio's own `@sanity/ui` (4) and `@sanity/icons` (5), which `sanity` already installs, so they are peer dependencies rather than bundled copies.
+
+| Sanity Studio | Plugin |
+| ------------- | ------ |
+| 7             | 3.x    |
+| 6             | 2.x    |
+| 5             | 1.3.x  |
 
 The `/slug` and `/functions` entries need none of these: `sanity`, `react`, `@sanity/ui` and `@sanity/icons` are optional peers, so a Sanity Function can install the package without a Studio.
 
@@ -408,7 +414,8 @@ The Functions read the document's top-level `seo` field.
 The plugin's Studio UI goes through Sanity's i18n, in the `search-listing` namespace (`searchListingLocaleNamespace`), with US English built in (`searchListingUsEnglishLocaleBundle`). To translate it, add a bundle for a locale your Studio has (from a `@sanity/locale-*` package or `i18n.locales`). Missing keys fall back to English:
 
 ```ts
-import {defineConfig, defineLocaleResourceBundle} from 'sanity'
+import {defineConfig} from 'sanity'
+import {defineLocaleResourceBundle} from 'sanity/i18n'
 import {
   searchListingLocaleNamespace,
   type SearchListingLocaleResourceKeys,
@@ -436,10 +443,10 @@ export default defineConfig({
 })
 ```
 
-`SearchListingLocaleResourceKeys` lists every key; the English strings and what each one is for are in [`src/i18n/resources.ts`](https://github.com/dennisregalado/sanity-plugin-search-listing/blob/main/src/i18n/resources.ts). Validation messages are translated too. Field titles in the schema stay English (Sanity 6 cannot translate them), but the plugin's own labels for the title, description and URL handle fields are translated. Console warnings and the duplicate's " Copy" suffix are not translated.
+`SearchListingLocaleResourceKeys` lists every key; the English strings and what each one is for are in [`src/i18n/resources.ts`](https://github.com/dennisregalado/sanity-plugin-search-listing/blob/main/src/i18n/resources.ts). Validation messages are translated too. Field titles in the schema stay English, but the plugin's own labels for the title, description and URL handle fields are translated. Console warnings and the duplicate's " Copy" suffix are not translated.
 
 ## Development
 
-`dev/` has a workbench Studio running the plugin from `src/` against a mocked Content Lake, for checking and screenshotting UI changes without a Sanity project (`npm run dev:studio`, `npm run screenshot`). See [`dev/README.md`](dev/README.md). Before a pull request, run `npm run lint && npm run typecheck && npm test && npm run build`.
+`dev/` has a workbench Studio running the plugin from `src/` against a mocked Content Lake, for checking and screenshotting UI changes without a Sanity project (`npm run dev:studio`, `npm run screenshot`). See [`dev/README.md`](dev/README.md). Development needs Node.js 24.11 or later (for `@sanity/plugin-kit`). Before a pull request, run `npm run lint && npm run typecheck && npm test && npm run build`. `npm run build` rewrites `exports` in `package.json` with `source` conditions and keeps the published map in `publishConfig.exports`; `npm pack` and `npm publish` pack that map as `exports` (`scripts/publish-exports.mjs`).
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).

@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-search-listing",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "A small Sanity Studio SEO search listing field.",
   "keywords": [
     "sanity",
@@ -20,15 +20,15 @@
   "type": "module",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
+      "source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./slug": {
-      "import": "./dist/slug.js",
+      "source": "./src/exports/slug.ts",
       "default": "./dist/slug.js"
     },
     "./functions": {
-      "import": "./dist/functions.js",
+      "source": "./src/exports/functions.ts",
       "default": "./dist/functions.js"
     },
     "./package.json": "./package.json"
@@ -51,12 +51,14 @@
     "screenshot": "node dev/screenshot.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.dist.json --noEmit && tsc -p skills/tsconfig.json --noEmit",
-    "watch": "pkg-utils watch --strict"
+    "watch": "pkg-utils watch --strict",
+    "prepack": "node scripts/publish-exports.mjs apply",
+    "postpack": "node scripts/publish-exports.mjs restore"
   },
   "devDependencies": {
     "@sanity/icons": "^5.4.0",
-    "@sanity/pkg-utils": "^10.7.2",
-    "@sanity/plugin-kit": "^6.0.0",
+    "@sanity/pkg-utils": "^14.3.5",
+    "@sanity/plugin-kit": "^12.0.0",
     "@sanity/ui": "^4.4.12",
     "@types/node": "^26.6.6",
     "@types/react": "^19.2.17",
@@ -73,16 +75,17 @@
     "prettier-plugin-packagejson": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^6.23.0",
-    "styled-components": "^6.4.3",
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
     "@sanity/icons": "^5",
     "@sanity/ui": "^4",
-    "react": "^18 || ^19",
-    "sanity": "^6"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.0.0"
   },
   "peerDependenciesMeta": {
     "@sanity/icons": {
@@ -94,14 +97,34 @@
     "react": {
       "optional": true
     },
+    "react-dom": {
+      "optional": true
+    },
     "sanity": {
       "optional": true
     }
   },
   "engines": {
-    "node": ">=20.19 <22 || >=22.12"
+    "node": ">=22.21"
   },
   "bin": {
     "sanity-plugin-search-listing": "bin/skills.mjs"
+  },
+  "sanityPlugin": {
+    "studio": "v7",
+    "verifyPackage": {
+      "nodeEngine": false,
+      "oxfmt": false,
+      "oxlint": false,
+      "peerDependencies": false
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.js",
+      "./slug": "./dist/slug.js",
+      "./functions": "./dist/functions.js",
+      "./package.json": "./package.json"
+    }
   }
 }
