@@ -70,9 +70,13 @@ export function getPathsProjection(paths: string[]): string {
 
 /**
  * Every document of one type that can own or reserve a slug. Run it with the `raw`
- * perspective so drafts are included; release versions are left out.
+ * perspective so drafts are included; release versions are left out. With `languageField`,
+ * only the documents in `$language`: a slug only has to be unique within its language.
  */
-export function getSlugCandidatesQuery(options?: SlugOptions): string {
+export function getSlugCandidatesQuery(options?: SlugOptions, languageField?: string): string {
+  if (languageField !== undefined && !/^[A-Za-z_]\w*$/.test(languageField)) {
+    throw new Error(`Not a field name: ${languageField}`)
+  }
   const fields = getPathsProjection([
     ...getSourcePaths(options),
     ...getCurrentPaths(options).map((path) => `${path}.current`),
@@ -80,7 +84,7 @@ export function getSlugCandidatesQuery(options?: SlugOptions): string {
   ])
   return `*[
   _type == $type &&
-  !(_id in path("versions.**"))
+  !(_id in path("versions.**"))${languageField ? ` &&\n  ${languageField} == $language` : ''}
 ]{
   _id,
   _createdAt,

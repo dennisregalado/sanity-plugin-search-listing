@@ -1,4 +1,7 @@
+import type {SearchListingLocalization} from './localization'
 import type {SlugOptions} from './resolveSlug'
+
+export type {SearchListingLanguage, SearchListingLocalization} from './localization'
 
 /**
  * Where a fallback comes from when the search listing field is empty:
@@ -6,7 +9,9 @@ import type {SlugOptions} from './resolveSlug'
  * - A path on the document being edited, such as `'store.previewImageUrl'`.
  * - A GROQ query, such as `{query: '*[_id == "preferences"][0].seo.image'}`. It receives
  *   `$id`, `$draftId` and `$type` for the document being edited, plus any `params`, and
- *   updates live while the Studio is open.
+ *   updates live while the Studio is open. With the `localization` option it also receives
+ *   `$language`, the document's language (the default language when it has none), and with
+ *   `site`, `$siteDocument`: the site document of that language.
  *
  * `label` names the source under the fallback, such as `'Shopify'` or `'Preferences'`.
  */
@@ -48,8 +53,12 @@ export interface SearchListingFallbacks {
  * ```
  */
 export interface SearchListingSiteOptions {
-  /** The site document's `_id`. */
-  document: string
+  /**
+   * The site document's `_id`. With the `localization` option, a function of the language
+   * gives each language its own site document, which is then its listings' fallback and its
+   * routes' source: `(language) => 'preferences-' + language`.
+   */
+  document: string | ((language: string) => string)
   /** Its `seo` field. @defaultValue `'seo'` */
   field?: string
   /**
@@ -91,6 +100,19 @@ export interface SearchListingPluginOptions {
    * `SearchListingSiteOptions`.
    */
   site?: SearchListingSiteOptions
+  /**
+   * A site served in several languages, one document per language
+   * (`sanity-plugin-markets`, document-internationalization). Each listing then:
+   *
+   * - shows its language's prefix in the preview and before the URL handle:
+   *   `acme.com › fr › pages › about`, and `acme.com › fr` for the French homepage;
+   * - only has to be unique within its language: English and French can both be `about`;
+   * - falls back to its own language's site document (see `site.document`).
+   *
+   * Pass `marketsLocalization(config)` from `sanity-plugin-markets/core`, or
+   * `{defaultLanguage: 'en'}` for documents with a `language` field and `/fr`-style prefixes.
+   */
+  localization?: SearchListingLocalization
 }
 
 export type SearchListingValue = {

@@ -9,6 +9,7 @@ import {
   FallbacksContext,
   FieldOptionsContext,
   HasHandleContext,
+  LanguagePrefixContext,
   PathPrefixContext,
   SiteNameContext,
   SlugFallbackContext,
@@ -32,7 +33,13 @@ export function SearchListingPreview() {
   const options = React.useContext(FieldOptionsContext)
   const slugFallback = React.useContext(SlugFallbackContext)
   const hasHandle = React.useContext(HasHandleContext)
-  const pathSegments = getListingPathSegments(options, pathPrefix, hasHandle ? slugFallback : '')
+  const languagePrefix = React.useContext(LanguagePrefixContext)
+  const pathSegments = getListingPathSegments(
+    options,
+    pathPrefix,
+    hasHandle ? slugFallback : '',
+    languagePrefix,
+  )
   // A page that should have a handle but has none yet keeps a placeholder in its place.
   const missingHandle = hasHandle && !slugFallback
 

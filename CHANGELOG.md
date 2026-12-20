@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.0 - 2026-12-20
+
+### Added
+
+- `localization` plugin option, for sites in several languages with one document per language (`sanity-plugin-markets`, document-internationalization): `{defaultLanguage, field?, prefix?}`, the same shape `marketsLocalization(config)` returns. For a document in another language:
+  - the listing preview shows the language prefix first: `https://acme.com › fr › pages › about`, and `› fr` for the language's homepage and site document;
+  - the URL handle field shows `/fr/pages/` before the handle, and the URL, Reset tooltip and "published at" caution use the prefixed path;
+  - the URL handle only has to be unique within its language, so an English page and its French twin can both be `about` (they were refused before); the generated slug counts only the same language too;
+  - fallback queries receive `$language`, and with `site`, `$siteDocument`.
+- `site.document` can be a function of the language (`(language) => 'preferences-' + language`): each language's listings fall back to its own site document, and its routes (`/`, `404`) are read from it.
+- `autoSlugEvent`, `syncSlug`, `autoRedirectEvent` and `syncRedirects` take `localization` as their last argument: slugs are unique per language and redirects carry the prefix (`/fr/pages/a` → `/fr/pages/b`). `getRedirectPaths` takes a language prefix.
+- `/functions` exports `getLanguagePrefix`, `withLanguagePrefix`, `normalizeLocalization` and the `SearchListingLocalization` type; `getSlugCandidatesQuery` takes a language field.
+- The metadata skill covers languages: `hreflangLinks` and `toOgLocale` in its resolver, and per-language fallbacks and canonical URLs.
+
+Nothing changes without `localization`.
+
 ## 3.0.0 - 2026-12-08
 
 ### Breaking

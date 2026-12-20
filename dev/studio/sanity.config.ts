@@ -17,10 +17,13 @@ export default defineConfig({
       siteUrl: 'https://acme.example',
       // Like a Preferences document: its listing is every listing's fallback, and its
       // references put pages at fixed routes.
+      // One settings document per language: `settings` for English, `settings-fr` for French.
       site: {
-        document: 'settings',
+        document: (language) => (language === 'en' ? 'settings' : `settings-${language}`),
         routes: {'/': 'homepage', '/collections/all': 'shopAll', '404': 'notFoundPage'},
       },
+      // Documents with `language: 'fr'` live under /fr, as sanity-plugin-markets twins do.
+      localization: {defaultLanguage: 'en'},
     }),
   ],
   schema: {types: schemaTypes},

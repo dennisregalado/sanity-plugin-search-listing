@@ -8,6 +8,8 @@ export const schemaTypes = [
     title: 'Page',
     type: 'document',
     fields: [
+      // The document's language (`localization` option), as sanity-plugin-markets stores it.
+      defineField({name: 'language', type: 'string', readOnly: true}),
       defineField({name: 'title', type: 'string'}),
       defineField({name: 'slug', type: 'slug'}),
       defineField({name: 'description', type: 'text'}),
@@ -55,6 +57,7 @@ export const schemaTypes = [
     title: 'Settings',
     type: 'document',
     fields: [
+      defineField({name: 'language', type: 'string', readOnly: true}),
       defineField({name: 'title', type: 'string'}),
       // Like a Preferences document: which pages live at fixed routes (the `site` option).
       defineField({name: 'homepage', type: 'reference', to: [{type: 'page'}]}),

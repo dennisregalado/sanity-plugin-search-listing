@@ -5,6 +5,13 @@
  * `sanity.blueprint.ts`.
  */
 import {
+  getDocumentLanguage,
+  getLanguagePrefix,
+  normalizeLocalization,
+  type SearchListingLocalization,
+  withLanguagePrefix,
+} from './localization'
+import {
   DEFAULT_SLUG_CURRENT,
   DEFAULT_SLUG_SOURCE,
   getCanonicalDocumentId,
@@ -97,14 +104,18 @@ export function autoSlugEvent(
    * the function writes. @defaultValue `{source: ['title', 'name'], current: ['slug']}`
    */
   slug?: Pick<SlugOptions, 'source' | 'current'>,
+  /** The Studio's `localization` option: the projection then holds each document's language. */
+  localization?: SearchListingLocalization,
 ): DocumentFunctionEvent<'create' | 'update'> {
   const {source, current} = getSlugPaths(slug)
   const routing = `${current[0]}.current`
   const hasNoSlug = current.map((path) => `!defined(${path}.current)`).join(' && ')
+  const languageField = normalizeLocalization(localization)?.field
   const projection = getPathsProjection([
     ...source,
     ...current.map((path) => `${path}.current`),
     'seo.url.current',
+    ...(languageField ? [languageField] : []),
   ])
   return {
     on: ['create', 'update'] as Array<'create' | 'update'>,
@@ -121,12 +132,16 @@ export function autoRedirectEvent(
   types: readonly string[],
   /** The slug fields a document routes on, as in `autoSlugEvent`. */
   slug?: Pick<SlugOptions, 'current'>,
+  /** The Studio's `localization` option: the projection then holds each document's language. */
+  localization?: SearchListingLocalization,
 ): DocumentFunctionEvent<'update'> {
   const routing = `${getSlugPaths(slug).current[0]}.current`
+  const languageField = normalizeLocalization(localization)?.field
+  const language = languageField ? `, 'language': after().${languageField}` : ''
   return {
     on: ['update'] as Array<'update'>,
     filter: `_type in ${typeList(types)} && delta::changedAny(${routing})`,
-    projection: `{_id, _type, 'beforeSlug': before().${routing}, 'slug': after().${routing}}`,
+    projection: `{_id, _type, 'beforeSlug': before().${routing}, 'slug': after().${routing}${language}}`,
   }
 }
 
@@ -146,7 +161,9 @@ export type SyncSlugResult =
  * `-2`, `-3` when that is taken. `document` is the `autoSlugEvent` projection.
  *
  * - A handle typed as `Our Story` is saved as `our-story`.
- * - A handle another document of the type owns is refused; the live URL stays.
+ * - A handle another document of the type owns is refused; the live URL stays. With
+ *   `localization`, only documents in the same language count: `/about` and `/fr/about`
+ *   don't collide.
  * - A document with a slug and no handle is left alone (legacy URLs).
  * - An open draft's slug follows, so publishing it does not restore the old one.
  */
@@ -155,6 +172,8 @@ export async function syncSlug(
   document: SlugDocument,
   /** The slug fields; pass the same `source` and `current` as to `autoSlugEvent`. */
   slug?: Pick<SlugOptions, 'source' | 'current'>,
+  /** The Studio's `localization` option; pass the same to `autoSlugEvent`. */
+  localization?: SearchListingLocalization,
 ): Promise<SyncSlugResult> {
   const documentId = typeof document._id === 'string' ? document._id : ''
   const documentType = typeof document._type === 'string' ? document._type : ''
@@ -183,13 +202,19 @@ export async function syncSlug(
     return skip(`${documentId} is already in sync at ${handle}`)
   }
 
-  const documents: SlugDocument[] = await client.fetch(getSlugCandidatesQuery(slug), {
-    type: documentType,
-  })
+  const languageOptions = normalizeLocalization(localization)
+  const language = getDocumentLanguage(document, languageOptions)
+  const documents: SlugDocument[] = await client.fetch(
+    getSlugCandidatesQuery(slug, language ? languageOptions?.field : undefined),
+    language ? {type: documentType, language} : {type: documentType},
+  )
 
   if (handle && isSlugTaken(handle, document, documents, slug)) {
     // Leave the live URL alone rather than route two documents to one path.
-    console.error(`${documentId} wants ${handle}, which another ${documentType} already uses`)
+    const where = language ? ` in ${language}` : ''
+    console.error(
+      `${documentId} wants ${handle}, which another ${documentType} already uses${where}`,
+    )
     return {status: 'refused', slug: handle}
   }
 
@@ -271,19 +296,26 @@ export type RedirectChange =
   | {action: 'retarget'; id: string; destination: string}
   | {action: 'delete'; id: string}
 
-/** The old and new paths of a slug change, or `null` when there is nothing to redirect. */
+/**
+ * The old and new paths of a slug change, or `null` when there is nothing to redirect.
+ * `languagePrefix` (`/fr`) puts both under a language: `/fr/pages/a` to `/fr/pages/b`.
+ */
 export function getRedirectPaths(
   routes: RoutePrefixes,
   type: unknown,
   beforeSlug: unknown,
   slug: unknown,
+  languagePrefix = '',
 ): {source: string; destination: string} | null {
   const prefix = typeof type === 'string' ? routes[type] : undefined
 
   if (!prefix || typeof beforeSlug !== 'string' || typeof slug !== 'string') return null
   if (!beforeSlug || !slug || beforeSlug === slug) return null
 
-  return {source: `${prefix}${beforeSlug}`, destination: `${prefix}${slug}`}
+  return {
+    source: withLanguagePrefix(`${prefix}${beforeSlug}`, languagePrefix),
+    destination: withLanguagePrefix(`${prefix}${slug}`, languagePrefix),
+  }
 }
 
 /**
@@ -333,14 +365,19 @@ export function getRedirectId(source: string): string {
 /**
  * Writes the `redirect` documents for a published slug change. `data` is the
  * `autoRedirectEvent` projection. Redirects store full paths and get a deterministic id,
- * so a retried event cannot create a second one.
+ * so a retried event cannot create a second one. With `localization` (pass the same to
+ * `autoRedirectEvent`), paths carry the document's language prefix: `/fr/pages/a`.
  */
 export async function syncRedirects(
   client: FunctionClient,
   routes: RoutePrefixes,
-  data: {_type?: unknown; beforeSlug?: unknown; slug?: unknown},
+  data: {_type?: unknown; beforeSlug?: unknown; slug?: unknown; language?: unknown},
+  localization?: SearchListingLocalization,
 ): Promise<RedirectChange[]> {
-  const paths = getRedirectPaths(routes, data._type, data.beforeSlug, data.slug)
+  const languageOptions = normalizeLocalization(localization)
+  const language = typeof data.language === 'string' ? data.language : undefined
+  const languagePrefix = getLanguagePrefix(language, languageOptions)
+  const paths = getRedirectPaths(routes, data._type, data.beforeSlug, data.slug, languagePrefix)
 
   if (!paths) {
     console.log('No slug change to redirect')

@@ -13,11 +13,13 @@ export function useSiteRole(
   site: NormalizedSite | undefined,
   documentId: unknown,
   fieldName: unknown,
+  /** The document's language: its own site document's routes are read. */
+  language?: string,
 ): SiteRole | undefined {
   const documentStore = useDocumentStore()
   const routesQuery = React.useMemo(
-    () => (site?.routes.length ? getSiteRoutesQuery(site) : undefined),
-    [site],
+    () => (site?.routes.length ? getSiteRoutesQuery(site, site.documentFor(language)) : undefined),
+    [site, language],
   )
   const [routeIds, setRouteIds] = React.useState<Record<string, unknown> | null>(null)
 
@@ -40,7 +42,7 @@ export function useSiteRole(
   }, [documentStore, routesQuery])
 
   return React.useMemo(
-    () => resolveSiteRole(site, routeIds, documentId, fieldName),
-    [site, routeIds, documentId, fieldName],
+    () => resolveSiteRole(site, routeIds, documentId, fieldName, language),
+    [site, routeIds, documentId, fieldName, language],
   )
 }

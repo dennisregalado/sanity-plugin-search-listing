@@ -23,6 +23,11 @@ import {API_VERSION} from './constants'
 import type {ResolvedFallbacks, StudioFormDocument} from './types'
 import {setPathValue} from './utils'
 
+const NO_PARAMS: Record<string, string> = {}
+
+/** The document's language and the field that holds it, for slugs unique per language. */
+export type SlugLanguage = {field: string; id: string}
+
 /**
  * The first fallback with a value for each field. Path sources read the form document;
  * query sources are live queries, shared by every field that uses the same one.
@@ -33,6 +38,8 @@ export function useFallbacks(
   pluginFallbacks: SearchListingFallbacks | undefined,
   /** A `home` listing skips the document defaults (see `getFallbackSources`). */
   home = false,
+  /** More parameters for every query: `$language`, `$siteDocument`. */
+  extraParams: Record<string, string> = NO_PARAMS,
 ): ResolvedFallbacks {
   const documentStore = useDocumentStore()
   const id = getCanonicalDocumentId(document?._id)
@@ -61,7 +68,8 @@ export function useFallbacks(
 
   // Results belong to one document and one set of sources: a change of either starts afresh,
   // so a result for the previous document or query never shows.
-  const scope = JSON.stringify([id, type, querySources.map(([key]) => key)])
+  const extraParamsKey = JSON.stringify(extraParams)
+  const scope = JSON.stringify([id, type, extraParamsKey, querySources.map(([key]) => key)])
   const [queryState, setQueryState] = React.useState<{
     scope: string
     results: ReadonlyMap<string, unknown>
@@ -78,7 +86,13 @@ export function useFallbacks(
       documentStore
         .listenQuery(
           source.query,
-          {...source.params, id, draftId: `drafts.${id}`, type},
+          {
+            ...(JSON.parse(extraParamsKey) as Record<string, string>),
+            ...source.params,
+            id,
+            draftId: `drafts.${id}`,
+            type,
+          },
           {apiVersion: API_VERSION, perspective: 'drafts', tag: 'search-listing.fallback'},
         )
         .subscribe({
@@ -95,7 +109,7 @@ export function useFallbacks(
     )
 
     return () => subscriptions.forEach((subscription) => subscription.unsubscribe())
-  }, [documentStore, querySources, id, type, scope])
+  }, [documentStore, querySources, id, type, extraParamsKey, scope])
 
   return React.useMemo(() => {
     const resolved: ResolvedFallbacks = {}
@@ -115,7 +129,7 @@ export function useFallbacks(
  */
 export function useResolvedSlugFallback(
   document: StudioFormDocument,
-  options: {disabled?: boolean; slug?: SlugOptions} = {},
+  options: {disabled?: boolean; slug?: SlugOptions; language?: SlugLanguage} = {},
 ) {
   const disabled = options.disabled === true
   const documentType = typeof document?._type === 'string' ? document._type : ''
@@ -132,6 +146,7 @@ export function useResolvedSlugFallback(
   const candidates = useSlugCandidates(
     disabled || explicitSlug || !titleSlug ? '' : documentType,
     slugOptions,
+    options.language,
   )
 
   const resolved = React.useMemo(() => {
@@ -157,15 +172,22 @@ export function useResolvedSlugFallback(
 /**
  * Every document of `documentType` that can own or reserve a slug, drafts included, kept
  * current by a live query. `undefined` while loading, when `documentType` is empty, or when
- * the dataset cannot be queried (the caller then keeps the title slug).
+ * the dataset cannot be queried (the caller then keeps the title slug). With `language`, only
+ * the documents in that language.
  */
 export function useSlugCandidates(
   documentType: string,
   slugOptions: SlugOptions | undefined,
+  language?: SlugLanguage,
 ): SlugDocument[] | undefined {
   const documentStore = useDocumentStore()
-  const query = React.useMemo(() => getSlugCandidatesQuery(slugOptions), [slugOptions])
-  const key = documentType ? `${documentType}:${query}` : ''
+  const languageField = language?.field
+  const languageId = language?.id
+  const query = React.useMemo(
+    () => getSlugCandidatesQuery(slugOptions, languageField),
+    [slugOptions, languageField],
+  )
+  const key = documentType ? `${documentType}:${languageId ?? ''}:${query}` : ''
   const [state, setState] = React.useState<{key: string; documents: SlugDocument[]}>({
     key: '',
     documents: [],
@@ -177,7 +199,9 @@ export function useSlugCandidates(
     const subscription = documentStore
       .listenQuery(
         query,
-        {type: documentType},
+        languageId === undefined
+          ? {type: documentType}
+          : {type: documentType, language: languageId},
         {apiVersion: API_VERSION, perspective: 'raw', tag: 'search-listing.slug'},
       )
       .subscribe({
@@ -190,7 +214,7 @@ export function useSlugCandidates(
       })
 
     return () => subscription.unsubscribe()
-  }, [documentStore, documentType, query, key])
+  }, [documentStore, documentType, languageId, query, key])
 
   return key && state.key === key ? state.documents : undefined
 }

@@ -26,7 +26,7 @@ Canonical and `og:url` use the same origin the Studio shows: the field's `siteUr
 
 ## Shape
 
-- **One resolver module.** Copy `references/seo.ts`: `firstText`, `firstImage`, `toDescription` (plain text, clipped at 160), `sizeImageUrl` (crops Shopify CDN images to 1200×630).
+- **One resolver module.** Copy `references/seo.ts`: `firstText`, `firstImage`, `toDescription` (plain text, clipped at 160), `sizeImageUrl` (crops Shopify CDN images to 1200×630), and for sites in several languages `hreflangLinks` and `toOgLocale`.
 - **Each route resolves its own metadata** from data it already loads, with steps 1 and 2, and returns `{title, description, image}`.
 - **One head component** renders the tags. It receives step 3 (the settings document's listing) and fills only what the route left empty.
 - **One `<title>`.** Remove per-page `<title>` tags so the head component is the only one. Leave error pages their own.
@@ -95,6 +95,15 @@ export async function generateMetadata({params}): Promise<Metadata> {
   }
 }
 ```
+
+## Languages
+
+With the plugin's `localization` option (a site served in several languages, one document per language, such as `sanity-plugin-markets` twins), each language's listing falls back to its **own** site document (`site.document` as a function of the language), and its URL carries the language prefix (`/fr/about`). Mirror both:
+
+- **Fallbacks.** Read the settings listing of the page's language, not the default one: `*[_id == "preferences-" + $language][0].seo`.
+- **Canonical and `og:url`** include the prefix, built by the same path function the Studio and the router use (`createDocumentPaths` from `sanity-plugin-markets/core`, for example).
+- **`hreflang` alternates.** Query the page's other languages and render `hreflangLinks(alternates, {siteUrl, defaultLanguage})` from `references/seo.ts` as `<link rel="alternate" hreflang="…" href="…">`. With Markets, `*[${sameGroup}]{language, "slug": slug.current}` lists them; map each to its path.
+- **`og:locale`** is `toOgLocale(language)`, and `<html lang>` the language itself.
 
 ## Verify
 

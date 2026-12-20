@@ -26,6 +26,7 @@ Answer these from the code, not from assumptions. Write the answers down; later 
 - **Fixed-URL documents.** Singletons with one URL (`/`, `/about`, a landing page).
 - **Site URL.** The production origin (`https://acme.com`), from the frontend's env or deploy config. Several sites in one schema: one origin per type.
 - **Site-wide settings.** A singleton (`preferences`, `settings`, `siteSettings`) that holds the site's own listing (the default title, description and sharing image), and usually reference fields naming the homepage, the 404 page and other fixed pages. Name it in the plugin's `site` option (below); type names alone do nothing. Without one, `home: true` on its `seo` field marks the site's listing.
+- **Languages.** One document per language (a `language` field; `sanity-plugin-markets` or document-internationalization)? Record the field, the default language and the prefix of the others (`/fr`). Pass them as the plugin's `localization` option (with Markets: `marketsLocalization(config)` from `sanity-plugin-markets/core`), and make `site.document` a function of the language when each language has its own settings document. Then remove any hand-rolled per-language handle uniqueness, `/fr` routes or `$language` fallback queries: the plugin does them. See the README's Languages section.
 - **Existing SEO data.** Any type already named `seo` (it collides with the plugin's), and any fields such as `metaTitle`, `ogImage`, `seoDescription` that hold content.
 
 ## 2. Install and register

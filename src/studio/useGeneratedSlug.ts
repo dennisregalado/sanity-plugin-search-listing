@@ -2,7 +2,7 @@ import React from 'react'
 
 import {getDocumentSlug, getTitleSlug, type SlugDocument, type SlugOptions} from '../resolveSlug'
 import {getGeneratedSlug, withoutHandle} from './handle'
-import {useSlugCandidates} from './hooks'
+import {type SlugLanguage, useSlugCandidates} from './hooks'
 import type {StudioFormDocument} from './types'
 import {setPathValue} from './utils'
 
@@ -14,7 +14,7 @@ import {setPathValue} from './utils'
  */
 export function useGeneratedSlug(
   document: StudioFormDocument,
-  options: {disabled?: boolean; slug?: SlugOptions} = {},
+  options: {disabled?: boolean; slug?: SlugOptions; language?: SlugLanguage} = {},
 ): string {
   const disabled = options.disabled === true
   // Stable while the options' content is, whatever the identity of the object passed.
@@ -32,6 +32,7 @@ export function useGeneratedSlug(
   const candidates = useSlugCandidates(
     disabled || routingSlug || !titleSlug ? '' : documentType,
     slugOptions,
+    options.language,
   )
 
   const generated = React.useMemo(() => {

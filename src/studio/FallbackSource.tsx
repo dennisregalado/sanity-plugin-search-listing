@@ -10,6 +10,7 @@ import {type NormalizedSource, splitDocumentQuery} from '../fallbacks'
 import {searchListingLocaleNamespace} from '../i18n'
 import {getCanonicalDocumentId} from '../resolveSlug'
 import {API_VERSION} from './constants'
+import {QueryParamsContext} from './contexts'
 import type {StudioFormDocument} from './types'
 
 /** The image a listing falls back to, shown in place of the empty image field. */
@@ -104,7 +105,9 @@ export function useFallbackSourceDocument(source: NormalizedSource, document: St
   const type = typeof document?._type === 'string' ? document._type : ''
   const split = source.kind === 'query' ? splitDocumentQuery(source.query) : undefined
   const documentQuery = split?.documentQuery
-  const paramsKey = source.kind === 'query' ? JSON.stringify(source.params) : ''
+  const extraParams = React.useContext(QueryParamsContext)
+  const paramsKey =
+    source.kind === 'query' ? JSON.stringify({...extraParams, ...source.params}) : ''
   const queryKey = documentQuery ? JSON.stringify([documentQuery, paramsKey, id, type]) : ''
   const [result, setResult] = React.useState<{key: string; _id: string; _type: string} | null>(null)
 

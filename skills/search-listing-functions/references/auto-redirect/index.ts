@@ -1,6 +1,9 @@
 import { createClient } from '@sanity/client';
 import { documentEventHandler } from '@sanity/functions';
-import { syncRedirects } from 'sanity-plugin-search-listing/functions';
+import {
+	syncRedirects,
+	type SearchListingLocalization
+} from 'sanity-plugin-search-listing/functions';
 
 /**
  * The route of each type routed by its slug (`slug.current` by default). EDIT for the project: match each type's
@@ -11,6 +14,12 @@ const ROUTE_PREFIXES = {
 	post: '/blog/'
 };
 
+/**
+ * The Studio's `localization` option: redirects then carry the language prefix (`/fr/...`).
+ * EDIT: `undefined` for one language; keep it the same as in the Blueprint.
+ */
+const LOCALIZATION: SearchListingLocalization | undefined = undefined;
+
 export const handler = documentEventHandler(async ({ context, event }) => {
 	const client = createClient({
 		...context.clientOptions,
@@ -19,5 +28,10 @@ export const handler = documentEventHandler(async ({ context, event }) => {
 		perspective: 'published'
 	});
 
-	await syncRedirects(client, ROUTE_PREFIXES, event.data as Record<string, unknown>);
+	await syncRedirects(
+		client,
+		ROUTE_PREFIXES,
+		event.data as Record<string, unknown>,
+		LOCALIZATION
+	);
 });

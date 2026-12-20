@@ -483,3 +483,82 @@ describe('custom slug fields', () => {
     expect(find('c')?.route?.slug).toBeUndefined()
   })
 })
+
+describe('in several languages (localization)', () => {
+  const localization = {defaultLanguage: 'en'}
+  const localizedSlug = autoSlugEvent(['page'], undefined, localization)
+
+  async function runLocalized(id: string) {
+    const projected = await evaluate(parse(`*[_id == $id][0]${localizedSlug.projection}`), {
+      dataset,
+      params: {id},
+    })
+    return syncSlug(client, await projected.get(), undefined, localization)
+  }
+
+  test("the events' projections hold the language", () => {
+    expect(localizedSlug.projection).toContain('language')
+    expect(autoRedirectEvent(['page'], undefined, localization).projection).toBe(
+      "{_id, _type, 'beforeSlug': before().slug.current, 'slug': after().slug.current, 'language': after().language}",
+    )
+  })
+
+  test('a slug only has to be unique within its language', async () => {
+    dataset.push(
+      {_id: 'en', _type: 'page', language: 'en', title: 'About', slug: {current: 'about'}},
+      {_id: 'fr', _type: 'page', language: 'fr', title: 'About', seo: {url: {current: 'about'}}},
+    )
+    expect(await runLocalized('fr')).toMatchObject({status: 'updated', slug: 'about'})
+    expect(slugs('fr')).toEqual({slug: 'about', url: 'about'})
+  })
+
+  test('a title slug taken in the same language still gets -2', async () => {
+    dataset.push(
+      {_id: 'fr-1', _type: 'page', language: 'fr', _createdAt: '1', slug: {current: 'contact'}},
+      {_id: 'fr-2', _type: 'page', language: 'fr', _createdAt: '2', title: 'Contact'},
+      {_id: 'en-1', _type: 'page', language: 'en', _createdAt: '3', title: 'Contact'},
+    )
+    expect(await runLocalized('fr-2')).toMatchObject({slug: 'contact-2'})
+    expect(await runLocalized('en-1')).toMatchObject({slug: 'contact'})
+  })
+
+  test('without localization, every language counts', async () => {
+    dataset.push(
+      {_id: 'en', _type: 'page', language: 'en', title: 'About', slug: {current: 'about'}},
+      {_id: 'fr', _type: 'page', language: 'fr', title: 'About', seo: {url: {current: 'about'}}},
+    )
+    const projected = await evaluate(parse(`*[_id == "fr"][0]${autoSlug.projection}`), {dataset})
+    expect(await syncSlug(client, await projected.get())).toEqual({
+      status: 'refused',
+      slug: 'about',
+    })
+  })
+
+  test('redirects carry the language prefix', async () => {
+    const routes = {page: '/pages/'}
+    expect(getRedirectPaths(routes, 'page', 'a', 'b', '/fr')).toEqual({
+      source: '/fr/pages/a',
+      destination: '/fr/pages/b',
+    })
+    await syncRedirects(
+      client,
+      routes,
+      {_type: 'page', beforeSlug: 'a', slug: 'b', language: 'fr'},
+      localization,
+    )
+    await syncRedirects(
+      client,
+      routes,
+      {_type: 'page', beforeSlug: 'a', slug: 'b', language: 'en'},
+      localization,
+    )
+    const redirects = dataset
+      .filter((doc) => doc._type === 'redirect')
+      .map((doc) => [doc.source.current, doc.destination.current])
+      .sort()
+    expect(redirects).toEqual([
+      ['/fr/pages/a', '/fr/pages/b'],
+      ['/pages/a', '/pages/b'],
+    ])
+  })
+})
