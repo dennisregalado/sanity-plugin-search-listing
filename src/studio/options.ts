@@ -1,3 +1,4 @@
+import {getDocumentLanguage, type NormalizedLocalization} from '../localization'
 import type {SlugOptions} from '../resolveSlug'
 import {type NormalizedSite, resolveSiteRole, type SiteRole} from './site'
 
@@ -148,9 +149,17 @@ export function getValidationFieldOptions(
   },
   /** The `site` plugin option: its document's own listing validates like `home`. */
   site?: NormalizedSite,
+  /** The `localization` plugin option: each language's site document is its own. */
+  localization?: NormalizedLocalization,
 ): ResolvedFieldOptions {
   // Routes don't change what is valid, so only the site document's own role is needed here.
-  const role = resolveSiteRole(site, null, context.document?._id, context.path?.[0])
+  const role = resolveSiteRole(
+    site,
+    null,
+    context.document?._id,
+    context.path?.[0],
+    getDocumentLanguage(context.document, localization),
+  )
   return resolveFieldOptions(
     getSeoOptionsAtPath({
       schema: context.schema,

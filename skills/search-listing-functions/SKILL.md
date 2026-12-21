@@ -41,6 +41,8 @@ Never reimplement `slugify`, the duplicate rules or the filters: the Studio prev
 
 **Slug fields.** Pass the same `slug` option the Studio field uses (`source`, `current`, dot paths) to all three: `autoSlugEvent(types, slug)`, `autoRedirectEvent(types, slug)` and `syncSlug(client, event.data, slug)`. The defaults are `{source: ['title', 'name'], current: ['slug']}`. The first `current` path is the **routing slug**: auto-slug writes it (creating the object, and its parents, if missing) and auto-redirect watches it. Every `current` path counts as a slug the document already owns. Shopify types are never handled here (Sanity Connect writes `store.slug`).
 
+**Languages.** When the Studio passes `localization` to `searchListing()` (one document per language, such as `sanity-plugin-markets` twins), pass the same object as the last argument to `autoSlugEvent`, `syncSlug`, `autoRedirectEvent` and `syncRedirects`. Slugs are then unique within each language (English and French can both be `about`), and redirects carry the language prefix (`/fr/pages/a` → `/fr/pages/b`). Keep the object in a file with no Studio imports (with Markets, `marketsLocalization(config)` from `sanity-plugin-markets/core`) so the Functions can bundle it. The marked `LOCALIZATION` constants in `references/` are where it goes.
+
 **Duplicates.** The plugin's Duplicate action (registered after `structureTool()`) appends " Copy" to the title (once) and leaves out `seo.url` and `slug`, so the copy matches the `autoSlugEvent` filter (no handle, no slug) and gets its title slug when published: `homepage-copy`, then `homepage-copy-2`. A copy made another way that kept the original's handle is never invoked, and the Studio's uniqueness check blocks publishing it.
 
 ## Behaviour to preserve

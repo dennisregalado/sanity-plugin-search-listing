@@ -3,6 +3,7 @@ import { defineBlueprint, defineDocumentFunction } from '@sanity/blueprints';
 import {
 	autoRedirectEvent,
 	autoSlugEvent,
+	type SearchListingLocalization,
 	type SlugOptions
 } from 'sanity-plugin-search-listing/functions';
 
@@ -20,6 +21,13 @@ const SLUG_TYPES = ['page', 'post'];
  */
 const SLUG: SlugOptions = { source: ['title', 'name'], current: ['slug'] };
 
+/**
+ * The Studio's `localization` option, for a site in several languages: the events then project
+ * each document's language. EDIT: `undefined` for one language; keep it the same as the
+ * `LOCALIZATION` constants in both functions.
+ */
+const LOCALIZATION: SearchListingLocalization | undefined = undefined;
+
 export default defineBlueprint({
 	resources: [
 		defineDocumentFunction({
@@ -27,14 +35,14 @@ export default defineBlueprint({
 			src: './functions/auto-redirect',
 			memory: 2,
 			timeout: 30,
-			event: autoRedirectEvent(SLUG_TYPES, SLUG)
+			event: autoRedirectEvent(SLUG_TYPES, SLUG, LOCALIZATION)
 		}),
 		defineDocumentFunction({
 			name: 'auto-slug',
 			src: './functions/auto-slug',
 			memory: 2,
 			timeout: 30,
-			event: autoSlugEvent(SLUG_TYPES, SLUG)
+			event: autoSlugEvent(SLUG_TYPES, SLUG, LOCALIZATION)
 		})
 	]
 });

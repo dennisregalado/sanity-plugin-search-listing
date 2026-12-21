@@ -86,13 +86,14 @@ export default defineConfig({
 
 ### Plugin options
 
-| Option      | What it does                                                                                                            |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `siteName`  | The site name above the listing. Defaults to the workspace title.                                                       |
-| `siteUrl`   | The site's URL (`'https://example.com'`), shown in the listing, under the URL handle and in the home title placeholder. |
-| `fallbacks` | Site-wide fallbacks, tried after each field's own. See [Fallbacks](#fallbacks).                                         |
-| `duplicate` | The Duplicate action's URL guard. See [Duplicating documents](#duplicating-documents).                                  |
-| `site`      | The site document and its fixed routes. See [Site document and routes](#site-document-and-routes).                      |
+| Option         | What it does                                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `siteName`     | The site name above the listing. Defaults to the workspace title.                                                       |
+| `siteUrl`      | The site's URL (`'https://example.com'`), shown in the listing, under the URL handle and in the home title placeholder. |
+| `fallbacks`    | Site-wide fallbacks, tried after each field's own. See [Fallbacks](#fallbacks).                                         |
+| `duplicate`    | The Duplicate action's URL guard. See [Duplicating documents](#duplicating-documents).                                  |
+| `site`         | The site document and its fixed routes. See [Site document and routes](#site-document-and-routes).                      |
+| `localization` | A site in several languages, one document per language. See [Languages](#languages).                                    |
 
 Without `siteUrl`, the listing shows the Studio's own host (localhost, `*.sanity.studio`). A trailing slash, query or hash is dropped; a value that is not an absolute http(s) URL is ignored with a console warning. A field's own `siteUrl` option wins over the plugin's.
 
@@ -123,6 +124,45 @@ searchListing({
 | Any other page          | `https://acme.com › pages › x` | shown      | its own `title`/`description`, then the site's listing       |
 
 The site document's title, description and image are every listing's fallback, tried after the field's own fallbacks and before the plugin's `fallbacks`, so there is no fallback query to write. The routes are read live: pointing the homepage at another page relabels both pages at once, drafts included. A route can also be a query for the page's id: `blog: {query: '*[_type == "blogIndex"][0]._id'}`. A field's own `fallbacks` and anything typed into the listing still override all of this.
+
+### Languages
+
+For a site served in several languages with one document per language (`sanity-plugin-markets`, document-internationalization), say which field holds a document's language and which language has no prefix:
+
+```ts
+import {marketsLocalization} from 'sanity-plugin-markets/core'
+
+searchListing({
+  siteUrl: 'https://acme.com',
+  localization: marketsLocalization(markets), // or {defaultLanguage: 'en', field: 'language'}
+  site: {
+    document: (language) => `preferences-${language}`, // each language's own site document
+    routes: {'/': 'homepage', '404': 'notFound'},
+  },
+})
+```
+
+| Option            | Default                        | What it does                                          |
+| ----------------- | ------------------------------ | ----------------------------------------------------- |
+| `defaultLanguage` | (required)                     | The language served without a prefix.                 |
+| `field`           | `'language'`                   | The top-level field that holds a document's language. |
+| `prefix`          | `(language) => '/' + language` | The path prefix of every other language.              |
+
+A French document then:
+
+| Listing           | Breadcrumb                          | URL handle field   |
+| ----------------- | ----------------------------------- | ------------------ |
+| A page            | `https://acme.com › fr › pages › x` | `/fr/pages/` + `x` |
+| The page at `/`   | `https://acme.com › fr`             | none               |
+| The page at `404` | `https://acme.com › fr › 404`       | none               |
+| Its site document | `https://acme.com › fr`             | none               |
+
+- **Handles are unique per language.** `/about` and `/fr/about` are different URLs, so an English page and its French twin can share the handle `about`; two French pages can't. The generated slug (`about-2`) counts only the same language too.
+- **Each language falls back to its own site document**, when `site.document` is a function of the language: the French homepage shows the French site title, and its routes come from the French site document. A plain string keeps one site document for every language.
+- Fallback queries receive `$language` (the document's, or the default language) and `$siteDocument` (that language's site document), for your own per-language fallbacks: `{query: '*[_id == "banner-" + $language][0].image'}`.
+- A document without a language field is treated as the default language: no prefix, unique across every document of its type.
+
+Pass the same `localization` to the [Sanity Functions](#sanity-functions) so slugs and redirects follow the same rules.
 
 ### Adding the field
 
@@ -408,6 +448,8 @@ autoSlugEvent(SLUG_TYPES, SLUG)
 ```
 
 The Functions read the document's top-level `seo` field.
+
+For a site in [several languages](#languages), pass the Studio's `localization` to all four: `autoSlugEvent(types, slug, localization)`, `syncSlug(client, event.data, slug, localization)`, `autoRedirectEvent(types, slug, localization)` and `syncRedirects(client, routes, event.data, localization)`. Slugs are then unique within each language, and a French page moving from `a` to `b` gets a redirect from `/fr/pages/a` to `/fr/pages/b`.
 
 ## Translations
 

@@ -142,4 +142,67 @@ export const documents = [
       priceRange: {minVariantPrice: 1299},
     },
   },
+  // French documents (`localization` option): each lives under /fr, and its listing falls back
+  // to the French settings document.
+  {
+    _id: 'settings-fr',
+    _type: 'settings',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    language: 'fr',
+    title: 'Réglages du site',
+    homepage: {_type: 'reference', _ref: 'page-home-fr'},
+    notFoundPage: {_type: 'reference', _ref: 'page-404-fr'},
+    seo: {
+      _type: 'seo',
+      image: {_type: 'image', asset: {_type: 'reference', _ref: IMAGE_ASSET_ID}},
+      title: 'Acme Store | Des objets du quotidien durables',
+      description:
+        'Des objets du quotidien durables, fabriqués en petites séries et conçus pour durer des années.',
+    },
+  },
+  {
+    _id: 'page-home-fr',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    language: 'fr',
+    title: 'Accueil',
+  },
+  {
+    _id: 'page-404-fr',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    language: 'fr',
+    title: 'Page introuvable',
+    description: "La page que vous cherchez a été déplacée ou n'existe plus.",
+  },
+  {
+    _id: 'page-about-fr',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    language: 'fr',
+    title: 'À propos',
+    description:
+      'Acme fabrique des objets du quotidien durables en petites séries. Découvrez notre histoire, les personnes derrière le travail et les matériaux que nous choisissons.',
+    seo: {_type: 'seo', url: {_type: 'slug', current: 'a-propos'}},
+  },
+  // The French twin of `page-long`: the same handle as an English page, which is fine.
+  {
+    _id: 'page-contact-fr',
+    _type: 'page',
+    _createdAt: now,
+    _updatedAt: now,
+    _rev: 'r1',
+    language: 'fr',
+    title: 'Contact',
+    slug: {_type: 'slug', current: 'contact'},
+    seo: {_type: 'seo', url: {_type: 'slug', current: 'contact'}},
+  },
 ]

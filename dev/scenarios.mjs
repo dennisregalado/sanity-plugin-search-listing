@@ -148,3 +148,29 @@ scenarios.push(
   {name: 'route-shop', path: '/structure/page;page-shop'},
   {name: 'route-404', path: '/structure/page;page-404'},
 )
+
+scenarios.push(
+  // French documents (`localization` option): the language prefix in the breadcrumb, before the
+  // URL handle, and on routed pages; the French settings document is the French fallback.
+  {name: 'fr-page-preview', path: '/structure/page;page-about-fr'},
+  {
+    name: 'fr-page-editing',
+    path: '/structure/page;page-about-fr',
+    run: async ({field}) => editButton(field).click(),
+  },
+  // The same handle as an English page: not a duplicate, since it lives under /fr.
+  {
+    name: 'fr-handle-unique',
+    path: '/structure/page;page-contact-fr',
+    run: async ({page, field}) => {
+      // An error (the handle taken) opens edit mode by itself; open it only if it didn't.
+      await page.waitForTimeout(3000)
+      const editing = await editButton(field).getAttribute('aria-pressed')
+      if (editing !== 'true') await editButton(field).click()
+      await page.waitForTimeout(1000)
+    },
+  },
+  {name: 'fr-route-home', path: '/structure/page;page-home-fr'},
+  {name: 'fr-route-404', path: '/structure/page;page-404-fr'},
+  {name: 'fr-home-preview', path: '/structure/settings;settings-fr'},
+)

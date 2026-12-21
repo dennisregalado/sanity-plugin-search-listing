@@ -66,3 +66,28 @@ function toPlainText(value: string) {
 		.replace(/\s+/g, ' ')
 		.trim();
 }
+
+/** One language's version of a page: its language and its path, such as `/fr/about`. */
+export type SeoAlternate = { language: string; path: string };
+
+/**
+ * `<link rel="alternate" hreflang>` entries for a page served in several languages (the
+ * plugin's `localization` option): one per language, plus `x-default` for the default
+ * language's version. A page with no other language gets none.
+ */
+export function hreflangLinks(
+	alternates: Maybe<readonly SeoAlternate[]>,
+	{ siteUrl, defaultLanguage }: { siteUrl: string; defaultLanguage: string }
+): { hreflang: string; href: string }[] {
+	const versions = (alternates ?? []).filter((alternate) => alternate.language && alternate.path);
+	if (versions.length < 2) return [];
+	const origin = siteUrl.replace(/\/+$/, '');
+	const links = versions.map(({ language, path }) => ({ hreflang: language, href: `${origin}${path}` }));
+	const fallback = links.find((link) => link.hreflang === defaultLanguage);
+	return fallback ? [...links, { hreflang: 'x-default', href: fallback.href }] : links;
+}
+
+/** `og:locale` for a language id: `fr-CA` is `fr_CA`, `fr` stays `fr`. */
+export function toOgLocale(language: string): string {
+	return language.replace('-', '_');
+}

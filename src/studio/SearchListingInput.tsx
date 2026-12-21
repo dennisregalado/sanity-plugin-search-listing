@@ -14,15 +14,19 @@ import {useTranslation} from 'sanity/i18n'
 
 import {getImageUrl} from '../fallbacks'
 import {searchListingLocaleNamespace} from '../i18n'
+import {getDocumentLanguage, getLanguagePrefix, type NormalizedLocalization} from '../localization'
 import type {SearchListingFallbacks} from '../types'
 import {API_VERSION} from './constants'
 import {
   FallbacksContext,
   FieldOptionsContext,
   HasHandleContext,
+  LanguagePrefixContext,
   PathPrefixContext,
+  QueryParamsContext,
   SiteProvider,
   SlugFallbackContext,
+  SlugLanguageContext,
 } from './contexts'
 import {
   getHiddenProblems,
@@ -48,6 +52,8 @@ export type SearchListingInputProps = ObjectInputProps & {
   siteUrl?: string
   /** The plugin's `site` option, normalized. */
   site?: NormalizedSite
+  /** The plugin's `localization` option, normalized. */
+  localization?: NormalizedLocalization
   pluginFallbacks?: SearchListingFallbacks
 }
 
@@ -83,8 +89,23 @@ export function SearchListingInput(props: SearchListingInputProps) {
   const fieldOptions = getFieldOptions(props, schema, document?._type)
   const pathPrefix = getPathPrefixFromOptions(fieldOptions) || fieldPathPrefix || '/'
   const siteUrl = resolveSiteUrlOption(fieldOptions.siteUrl, 'field') ?? props.siteUrl ?? null
+  // The document's language (`localization` option): its prefix, its own site document, and
+  // the documents its URL handle has to be unique among.
+  const {localization, site} = props
+  const language = getDocumentLanguage(document, localization)
+  const languagePrefix = getLanguagePrefix(language, localization)
+  const slugLanguage = React.useMemo(
+    () => (localization && language ? {field: localization.field, id: language} : undefined),
+    [localization, language],
+  )
+  const queryParams = React.useMemo(() => {
+    const params: Record<string, string> = {}
+    if (localization) params.language = language ?? localization.defaultLanguage
+    if (site) params.siteDocument = site.documentFor(language)
+    return params
+  }, [localization, site, language])
   // The site document's own listing, a page at a fixed route, or neither (`site` option).
-  const siteRole = useSiteRole(props.site, document?._id, props.path[0])
+  const siteRole = useSiteRole(site, document?._id, props.path[0], language)
   const resolvedOptions = React.useMemo(
     () => resolveFieldOptions(fieldOptions, siteRole),
     [fieldOptions, siteRole],
@@ -94,6 +115,7 @@ export function SearchListingInput(props: SearchListingInputProps) {
   const slugFallback = useResolvedSlugFallback(document, {
     disabled: !hasHandle,
     slug: resolvedOptions.slug,
+    language: slugLanguage,
   })
   const fallbacks = useFallbacks(
     document,
@@ -101,6 +123,7 @@ export function SearchListingInput(props: SearchListingInputProps) {
     props.pluginFallbacks,
     // The site's own listing and the homepage skip their document's own title and description.
     resolvedOptions.home || isRootRoute(resolvedOptions.route),
+    queryParams,
   )
   const metadataMembers = React.useMemo(
     () =>
@@ -172,35 +195,41 @@ export function SearchListingInput(props: SearchListingInputProps) {
 
   return (
     <SiteProvider siteName={props.siteName ?? null} siteUrl={siteUrl}>
-      <PathPrefixContext.Provider value={pathPrefix}>
-        <SlugFallbackContext.Provider value={slugFallback}>
-          <HasHandleContext.Provider value={hasHandle}>
-            <FallbacksContext.Provider value={fallbacks}>
-              <FieldOptionsContext.Provider value={resolvedOptions}>
-                <Box style={LISTING_STYLE}>
-                  {/* Raised into the field's header row, beside its title. */}
-                  <Box style={TOGGLE_STYLE}>
-                    <EditToggle
-                      isEditing={isEditing}
-                      problems={hiddenProblems}
-                      onToggle={handleEditToggle}
-                    />
-                  </Box>
-                  <Stack gap={5}>
-                    {imageField}
-                    <SearchListingPreview />
-                    {isEditing &&
-                      props.renderDefault({
-                        ...props,
-                        members: metadataMembers,
-                      })}
-                  </Stack>
-                </Box>
-              </FieldOptionsContext.Provider>
-            </FallbacksContext.Provider>
-          </HasHandleContext.Provider>
-        </SlugFallbackContext.Provider>
-      </PathPrefixContext.Provider>
+      <LanguagePrefixContext.Provider value={languagePrefix}>
+        <SlugLanguageContext.Provider value={slugLanguage}>
+          <QueryParamsContext.Provider value={queryParams}>
+            <PathPrefixContext.Provider value={pathPrefix}>
+              <SlugFallbackContext.Provider value={slugFallback}>
+                <HasHandleContext.Provider value={hasHandle}>
+                  <FallbacksContext.Provider value={fallbacks}>
+                    <FieldOptionsContext.Provider value={resolvedOptions}>
+                      <Box style={LISTING_STYLE}>
+                        {/* Raised into the field's header row, beside its title. */}
+                        <Box style={TOGGLE_STYLE}>
+                          <EditToggle
+                            isEditing={isEditing}
+                            problems={hiddenProblems}
+                            onToggle={handleEditToggle}
+                          />
+                        </Box>
+                        <Stack gap={5}>
+                          {imageField}
+                          <SearchListingPreview />
+                          {isEditing &&
+                            props.renderDefault({
+                              ...props,
+                              members: metadataMembers,
+                            })}
+                        </Stack>
+                      </Box>
+                    </FieldOptionsContext.Provider>
+                  </FallbacksContext.Provider>
+                </HasHandleContext.Provider>
+              </SlugFallbackContext.Provider>
+            </PathPrefixContext.Provider>
+          </QueryParamsContext.Provider>
+        </SlugLanguageContext.Provider>
+      </LanguagePrefixContext.Provider>
     </SiteProvider>
   )
 }

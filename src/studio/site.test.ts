@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
+import {normalizeLocalization} from '../localization'
 import {resolveFieldOptions} from './options'
 import {
   getListingPathSegments,
@@ -25,7 +26,7 @@ describe('normalizeSiteOption', () => {
       document: 'drafts.preferences',
       routes: {'/': 'homepage', blog: {query: '*[_type == "blog"][0]._id'}},
     })
-    expect(normalized).toEqual({
+    expect(normalized).toMatchObject({
       document: 'preferences',
       field: 'seo',
       routes: [
@@ -103,6 +104,57 @@ describe('routes', () => {
   })
 })
 
+describe('a site in several languages', () => {
+  const localization = normalizeLocalization({defaultLanguage: 'en'})
+  const localized = normalizeSiteOption(
+    {document: (language: string) => `preferences-${language}`, routes: {'/': 'homepage'}},
+    localization,
+  )!
+
+  it('gives each language its own site document, the default one without a language', () => {
+    expect(localized.document).toBe('preferences-en')
+    expect(localized.documentFor('fr')).toBe('preferences-fr')
+    expect(localized.documentFor()).toBe('preferences-en')
+    expect(getSiteRoutesQuery(localized, localized.documentFor('fr')).params).toEqual({
+      siteDocument: 'preferences-fr',
+    })
+  })
+
+  it("marks each language's site document as the site, for documents in that language", () => {
+    expect(resolveSiteRole(localized, null, 'drafts.preferences-fr', 'seo', 'fr')).toEqual({
+      kind: 'site',
+    })
+    expect(resolveSiteRole(localized, null, 'preferences-en', 'seo', 'en')).toEqual({
+      kind: 'site',
+    })
+    expect(resolveSiteRole(localized, null, 'preferences-fr', 'seo', 'en')).toBeUndefined()
+  })
+
+  it('needs `localization` for a function, and a string still works without it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    expect(normalizeSiteOption({document: () => 'preferences'})).toBeUndefined()
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(normalizeSiteOption({document: 'preferences'}, localization)?.documentFor('fr')).toBe(
+      'preferences',
+    )
+  })
+
+  it('puts the language prefix first in the breadcrumb, and alone for its homepage', () => {
+    expect(getListingPathSegments({home: true, route: undefined}, '/', '', '/fr')).toEqual(['fr'])
+    expect(getListingPathSegments({home: false, route: '/'}, '/pages/', '', '/fr')).toEqual(['fr'])
+    expect(getListingPathSegments({home: false, route: '404'}, '/pages/', '', '/fr')).toEqual([
+      'fr',
+      '404',
+    ])
+    expect(
+      getListingPathSegments({home: false, route: undefined}, '/pages/', 'about', '/fr'),
+    ).toEqual(['fr', 'pages', 'about'])
+    expect(
+      getListingPathSegments({home: false, route: undefined}, '/pages/', 'about', '/fr-ca'),
+    ).toEqual(['fr-ca', 'pages', 'about'])
+  })
+})
+
 describe('resolveFieldOptions with a site role', () => {
   it('treats the site document like home: no handle, longer description', () => {
     const options = resolveFieldOptions({}, {kind: 'site'})
@@ -121,7 +173,8 @@ describe('site fallbacks', () => {
   it('reads the site listing, before the plugin fallbacks', () => {
     const merged = mergeFallbacks(getSiteFallbacks(site), {title: 'headline'})
     expect(merged?.title).toEqual([
-      {query: '*[_id == $siteDocument][0].seo.title', params: {siteDocument: 'preferences'}},
+      // `$siteDocument` is set per listing: the site document of its language.
+      {query: '*[_id == $siteDocument][0].seo.title'},
       'headline',
     ])
     expect(mergeFallbacks(undefined, {title: 'x'})).toEqual({title: 'x'})

@@ -12,6 +12,8 @@ export type {
   SearchListingFallbackSource,
   SearchListingFallbackValue,
   SearchListingFieldOptions,
+  SearchListingLanguage,
+  SearchListingLocalization,
   SearchListingPluginOptions,
   SearchListingSiteOptions,
   SearchListingValue,

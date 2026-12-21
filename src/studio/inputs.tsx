@@ -22,8 +22,9 @@ import {getCanonicalDocumentId, type SlugDocument} from '../resolveSlug'
 import {
   FallbacksContext,
   FieldOptionsContext,
-  PathPrefixContext,
   SlugFallbackContext,
+  SlugLanguageContext,
+  useHandlePrefix,
   useSiteUrl,
 } from './contexts'
 import {canResetHandle, getMovedPublishedSlug, getPlaceholder} from './handle'
@@ -162,7 +163,8 @@ export function PlaceholderInput(props: StringInputProps) {
 
 export function UrlHandleInput(props: SlugInputProps) {
   const {t} = useTranslation(searchListingLocaleNamespace)
-  const pathPrefix = React.useContext(PathPrefixContext)
+  // The field's path prefix under the language's: `/fr/pages/`.
+  const pathPrefix = useHandlePrefix()
   const slugFallback = React.useContext(SlugFallbackContext)
   const siteUrl = useSiteUrl()
   const options = React.useContext(FieldOptionsContext)
@@ -172,7 +174,12 @@ export function UrlHandleInput(props: SlugInputProps) {
   const adoption = useAdoptedFallback(handle, slugFallback)
   const previewValue = handle || slugFallback
 
-  const generatedSlug = useGeneratedSlug(document, {disabled: !handle, slug: options.slug})
+  const language = React.useContext(SlugLanguageContext)
+  const generatedSlug = useGeneratedSlug(document, {
+    disabled: !handle,
+    slug: options.slug,
+    language,
+  })
   const showReset = canResetHandle(handle, generatedSlug) && !props.readOnly
   const movedFrom = useMovedPublishedSlug(document, previewValue)
 
