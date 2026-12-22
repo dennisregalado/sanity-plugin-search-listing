@@ -55,11 +55,13 @@
     "prepack": "node scripts/publish-exports.mjs apply",
     "postpack": "node scripts/publish-exports.mjs restore"
   },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/ui": "^4.4.16"
+  },
   "devDependencies": {
-    "@sanity/icons": "^5.4.0",
-    "@sanity/pkg-utils": "^14.3.5",
-    "@sanity/plugin-kit": "^12.0.0",
-    "@sanity/ui": "^4.4.12",
+    "@sanity/pkg-utils": "^14.3.6",
+    "@sanity/plugin-kit": "^12.2.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.2.17",
     "@typescript-eslint/eslint-plugin": "^8.62.0",
@@ -75,25 +77,17 @@
     "prettier-plugin-packagejson": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^7.0.0",
+    "sanity": "^7.1.0",
     "styled-components": "^6.7.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
-    "@sanity/icons": "^5",
-    "@sanity/ui": "^4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sanity": "^7.0.0"
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.27.0 || ^7.0.0"
   },
   "peerDependenciesMeta": {
-    "@sanity/icons": {
-      "optional": true
-    },
-    "@sanity/ui": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },
@@ -105,18 +99,16 @@
     }
   },
   "engines": {
-    "node": ">=22.21"
+    "node": ">=22.12"
   },
   "bin": {
     "sanity-plugin-search-listing": "bin/skills.mjs"
   },
   "sanityPlugin": {
-    "studio": "v7",
+    "studio": "v6-v7",
     "verifyPackage": {
-      "nodeEngine": false,
       "oxfmt": false,
-      "oxlint": false,
-      "peerDependencies": false
+      "oxlint": false
     }
   },
   "publishConfig": {
