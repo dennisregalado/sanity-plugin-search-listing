@@ -1,3 +1,5 @@
+import '@sanity/ui/styles.css'
+
 export {defaultFallbacks} from './fallbacks'
 export {
   searchListingLocaleNamespace,

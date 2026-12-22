@@ -21,12 +21,9 @@ export default defineConfig({
     },
   },
 
-  strictOptions: {
-    // Deliberate: the plugin uses the Studio's own `@sanity/ui` and `@sanity/icons` (which
-    // `sanity` installs) as optional peers, so a Studio never gets a second copy.
-    noSanityUiPeerDependency: 'off',
-    noSanityIconsPeerDependency: 'off',
-  },
+  // Keeps `"sideEffects": false` in package.json: the stylesheet import sits in `dist/index.js`
+  // next to the components that need it, so it is kept whenever they are.
+  sideEffects: false,
 
   // Remove this block to enable strict release-tag validation
   tsdoc: {

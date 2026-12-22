@@ -35,7 +35,7 @@ Answer these from the code, not from assumptions. Write the answers down; later 
 npm install sanity-plugin-search-listing
 ```
 
-The plugin requires Sanity Studio 7 (`sanity` ^7, React 19.3, Node.js 22.21 or later). It uses the Studio's `@sanity/ui` 4 and `@sanity/icons` 5 as peer dependencies; `sanity` already installs both, so do not add them separately. If the project is on Sanity 6, upgrade the Studio first (`npx sanity@latest codemod studio-v7`) or pin `sanity-plugin-search-listing@2`; on Sanity 5, pin `sanity-plugin-search-listing@1.3`.
+The plugin requires Sanity Studio 6.27 or later, or Studio 7 (`sanity` ^6.27.0 || ^7.0.0, React 19.2, Node.js 22.12 or later). It depends on `@sanity/ui` 4 and `@sanity/icons` 5, the versions `sanity` installs, so do not add them separately. If the project is on an earlier Sanity 6, upgrade the Studio to 6.27 or later first, or pin `sanity-plugin-search-listing@2`; on Sanity 5, pin `sanity-plugin-search-listing@1.3`.
 
 ```ts
 // sanity.config.ts

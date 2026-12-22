@@ -53,7 +53,7 @@ A skill you edit locally is kept on the next sync (`--force` replaces it). `npx 
 npm install sanity-plugin-search-listing
 ```
 
-The Studio plugin requires Sanity Studio 7 (`sanity` ^7), with React 19.3 and Node.js 22.21 or later. It uses the Studio's own `@sanity/ui` (4) and `@sanity/icons` (5), which `sanity` already installs, so they are peer dependencies rather than bundled copies.
+The Studio plugin requires Sanity Studio 6.27 or later, or Studio 7 (`sanity` ^6.27.0 || ^7.0.0), with React 19.2 and Node.js 22.12 or later. It depends on `@sanity/ui` 4 and `@sanity/icons` 5, the versions `sanity` itself installs, so a Studio shares one copy of each.
 
 | Sanity Studio | Plugin |
 | ------------- | ------ |
@@ -61,7 +61,7 @@ The Studio plugin requires Sanity Studio 7 (`sanity` ^7), with React 19.3 and No
 | 6             | 2.x    |
 | 5             | 1.3.x  |
 
-The `/slug` and `/functions` entries need none of these: `sanity`, `react`, `@sanity/ui` and `@sanity/icons` are optional peers, so a Sanity Function can install the package without a Studio.
+The `/slug` and `/functions` entries load none of these, and `sanity` is an optional peer, so a Sanity Function can use the package without a Studio.
 
 ## Usage
 
